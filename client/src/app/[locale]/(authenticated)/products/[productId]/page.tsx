@@ -34,18 +34,7 @@ import {
 } from '@/constants/productStatus'
 import { getMutationErrorMessage } from '@/utils/mutation'
 
-const productImageUrls = (length: number) => {
-	const images = []
-	for (let i = 0; i < length; i++) {
-		images.push({
-			src: `https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product${
-				Math.floor(Math.random() * 3) + 1
-			}.png`,
-		})
-	}
-
-	return images
-}
+import { getProductImages } from '@/utils/productImage'
 
 const ProductDetails = ({ params }: { params: { productId: string } }) => {
 	const {
@@ -179,7 +168,7 @@ const ProductDetails = ({ params }: { params: { productId: string } }) => {
 		)
 	}
 
-	const images = productImageUrls(3)
+	const images = getProductImages(product.images)
 	const paymentMethods = Array.isArray(product.paymentMethods)
 		? product.paymentMethods
 		: []

@@ -7,6 +7,7 @@ import { CreateOrderReviewRequest } from '@/types/pages/Reviews'
 import { formatPurchasePrice, groupPurchasesByOrder } from '@/utils/purchases'
 import { CircularProgress } from '@mui/material'
 import Image from 'next/image'
+import { getProductImageSrc } from '@/utils/productImage'
 import Link from '@/components/LocalizedLink'
 import { useMemo, useState } from 'react'
 import { useGetPurchasesQuery } from '@/state/internal/purchasesApi'
@@ -44,7 +45,7 @@ function PurchaseOrderCard({
 							className="relative h-20 w-20 shrink-0 overflow-hidden border border-[#ebebeb] bg-white"
 						>
 							<Image
-								src={item.image}
+								src={getProductImageSrc(item.image)}
 								alt={item.productName}
 								fill
 								className="object-cover"

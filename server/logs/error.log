@@ -138,3 +138,6 @@
 {"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-09-19T04:41:44.756Z"}
 {"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-09-19T04:41:46.605Z"}
 {"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-11-19T17:11:00.243Z"}
+{"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-11-28T17:21:02.831Z"}
+{"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-11-28T17:21:06.524Z"}
+{"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-11-28T17:21:10.334Z"}

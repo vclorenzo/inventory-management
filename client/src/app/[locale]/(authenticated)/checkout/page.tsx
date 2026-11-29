@@ -21,6 +21,7 @@ import {
 import { CircularProgress } from '@mui/material'
 import { CheckCircle } from 'lucide-react'
 import Image from 'next/image'
+import { getProductImageSrc } from '@/utils/productImage'
 import Link from '@/components/LocalizedLink'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { redirect } from 'next/navigation'
@@ -98,7 +99,7 @@ const CheckoutSuccess = ({
 												>
 													<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[#ebebeb] bg-white">
 														<Image
-															src={item.image}
+															src={getProductImageSrc(item.image)}
 															alt={item.title}
 															fill
 															className="object-cover"
@@ -413,7 +414,7 @@ const Checkout = () => {
 										<div key={item.id} className="flex gap-3">
 											<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[#ebebeb] bg-white">
 												<Image
-													src={item.image}
+													src={getProductImageSrc(item.image)}
 													alt={item.title}
 													fill
 													className="object-cover"

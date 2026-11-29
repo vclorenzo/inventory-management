@@ -7,6 +7,7 @@ import { saveCheckoutSelectedIds } from '@/utils/checkout'
 import { CircularProgress } from '@mui/material'
 import { Minus, Plus } from 'lucide-react'
 import Image from 'next/image'
+import { getProductImageSrc } from '@/utils/productImage'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -177,7 +178,7 @@ const Cart = () => {
 										<div className="flex gap-4">
 											<div className="relative h-[80px] w-[80px] shrink-0 overflow-hidden border border-[#ebebeb] bg-white">
 												<Image
-													src={item.image}
+													src={getProductImageSrc(item.image)}
 													alt={item.title}
 													fill
 													className="object-cover"

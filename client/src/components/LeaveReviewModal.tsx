@@ -5,6 +5,7 @@ import { CreateOrderReviewRequest } from '@/types/pages/Reviews'
 import { Rating } from '@mui/material'
 import { X } from 'lucide-react'
 import Image from 'next/image'
+import { getProductImageSrc } from '@/utils/productImage'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 
 type ProductReviewDraft = {
@@ -201,7 +202,7 @@ export default function LeaveReviewModal({
 									<div className="flex gap-3">
 										<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[#ebebeb] bg-white">
 											<Image
-												src={review.image}
+												src={getProductImageSrc(review.image)}
 												alt={review.productName}
 												fill
 												className="object-cover"

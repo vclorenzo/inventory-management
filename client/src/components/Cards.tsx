@@ -2,6 +2,7 @@ import { Auction } from '@/types/pages/Auctions'
 import { Product } from '@/types/pages/Products'
 import { formatClosingDay } from '@/utils/dateFormatter'
 import { formatPeso } from '@/utils/priceFormatter'
+import { getProductImageSrc } from '@/utils/productImage'
 import { Rating } from '@mui/material'
 import Image from 'next/image'
 import Link from '@/components/LocalizedLink'
@@ -39,9 +40,9 @@ function Cards({
 					className="flex flex-col items-center"
 				>
 					<Image
-						src={`https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product${
-							Math.floor(Math.random() * 3) + 1
-						}.png`}
+						src={getProductImageSrc(
+							auctionItem ? undefined : product.images?.[0],
+						)}
 						alt={product.name}
 						width={150}
 						height={150}

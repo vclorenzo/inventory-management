@@ -50,6 +50,7 @@ function parseNotification(value: unknown): NotificationItem | null {
 		type,
 		listingType,
 		productId,
+		image,
 		title,
 		message,
 		metadata,
@@ -81,6 +82,7 @@ function parseNotification(value: unknown): NotificationItem | null {
 		type,
 		listingType: listingTypeFromNotification(type, listingType),
 		productId,
+		image: typeof image === 'string' ? image : null,
 		title,
 		message,
 		metadata:

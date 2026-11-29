@@ -31,22 +31,7 @@ import { useMe } from '@/hooks/useMe'
 import { formatPeso } from '@/utils/priceFormatter'
 import { getSafeHttpUrl } from '@/utils/url'
 
-const productImageUrls = (productId: string, length: number) => {
-	let hash = 0
-	for (let i = 0; i < productId.length; i++) {
-		hash = (hash * 31 + productId.charCodeAt(i)) >>> 0
-	}
-
-	const images = []
-	for (let i = 0; i < length; i++) {
-		const index = ((hash + i) % 3) + 1
-		images.push({
-			src: `https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product${index}.png`,
-		})
-	}
-
-	return images
-}
+import { getProductImages } from '@/utils/productImage'
 
 const AuctionDetails = ({ params }: { params: { productId: string } }) => {
 	const { me } = useMe()
@@ -105,7 +90,7 @@ const AuctionDetails = ({ params }: { params: { productId: string } }) => {
 		)
 	}
 
-	const images = productImageUrls(product.productId, 3)
+	const images = getProductImages()
 	const isOpen =
 		product.isOpen ?? new Date(product.biddingEndsAt).getTime() > Date.now()
 	const isUnlisted = product.status === AUCTION_STATUS.Unlisted

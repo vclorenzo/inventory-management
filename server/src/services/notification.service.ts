@@ -34,6 +34,8 @@ export type NotificationResponse = {
   type: NotificationType;
   listingType: NotificationListingType;
   productId: string;
+  /** First uploaded product image; null for auctions or when none exists. */
+  image: string | null;
   title: string;
   message: string;
   metadata: Record<string, unknown>;
@@ -53,26 +55,60 @@ const formatMetadata = (value: Prisma.JsonValue) => {
   return value as Record<string, unknown>;
 };
 
-const formatNotification = (notification: {
-  notificationId: string;
-  type: PrismaNotificationType;
-  productId: string;
-  title: string;
-  message: string;
-  metadata: Prisma.JsonValue;
-  readAt: Date | null;
-  created_at: Date;
-}): NotificationResponse => ({
+const formatNotification = (
+  notification: {
+    notificationId: string;
+    type: PrismaNotificationType;
+    productId: string;
+    title: string;
+    message: string;
+    metadata: Prisma.JsonValue;
+    readAt: Date | null;
+    created_at: Date;
+  },
+  image: string | null = null,
+): NotificationResponse => ({
   notificationId: notification.notificationId,
   type: notification.type as NotificationType,
   listingType: listingTypeForNotification(notification.type),
   productId: notification.productId,
+  image,
   title: notification.title,
   message: notification.message,
   metadata: formatMetadata(notification.metadata),
   readAt: notification.readAt?.toISOString() ?? null,
   createdAt: notification.created_at.toISOString(),
 });
+
+const isMarketplaceNotification = (type: PrismaNotificationType) =>
+  listingTypeForNotification(type) === NOTIFICATION_LISTING_TYPE.Marketplace;
+
+/**
+ * First uploaded image per marketplace product. Auctions have no images, so
+ * only marketplace notifications are resolved.
+ */
+const getMarketplaceImages = async (
+  notifications: { type: PrismaNotificationType; productId: string }[],
+) => {
+  const productIds = [
+    ...new Set(
+      notifications
+        .filter((notification) => isMarketplaceNotification(notification.type))
+        .map((notification) => notification.productId),
+    ),
+  ];
+  const images = new Map<string, string>();
+  if (productIds.length === 0) return images;
+
+  const products = await prisma.products.findMany({
+    where: { productId: { in: productIds } },
+    select: { productId: true, images: true },
+  });
+  for (const product of products) {
+    if (product.images[0]) images.set(product.productId, product.images[0]);
+  }
+  return images;
+};
 
 const formatOffer = (amount: number | null) =>
   amount == null ? null : `₱${amount.toLocaleString("en-PH")}`;
@@ -150,7 +186,14 @@ const createAndPublish = async ({
     },
     update: {},
   });
-  const payload = formatNotification(notification);
+  let image: string | null = null;
+  try {
+    const images = await getMarketplaceImages([notification]);
+    image = images.get(notification.productId) ?? null;
+  } catch (error) {
+    logger.error("Failed to resolve notification image", error);
+  }
+  const payload = formatNotification(notification, image);
 
   try {
     emitUserNotification(userId, payload);
@@ -202,8 +245,15 @@ export const getNotificationsByUserId = async (
     }),
   ]);
 
+  const images = await getMarketplaceImages(notifications);
+
   return {
-    notifications: notifications.map(formatNotification),
+    notifications: notifications.map((notification) =>
+      formatNotification(
+        notification,
+        images.get(notification.productId) ?? null,
+      ),
+    ),
     unreadCount,
   };
 };

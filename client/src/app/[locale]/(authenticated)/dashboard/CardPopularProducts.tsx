@@ -1,6 +1,7 @@
 'use client';
 import { useGetDashboardMetricsQuery } from '@/state/internal/dashboardApi';
 import { CircularProgress, Rating } from '@mui/material';
+import { getProductImageSrc } from '@/utils/productImage';
 import { ShoppingBag } from 'lucide-react';
 import Image from 'next/image';
 import React from 'react';
@@ -29,9 +30,7 @@ const CardPopularProducts = (props: Props) => {
 							>
 								<div className="flex items-center gap-3">
 									<Image
-										src={`https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product${
-											Math.floor(Math.random() * 3) + 1
-										}.png`}
+										src={getProductImageSrc(product.images?.[0])}
 										alt={product.name}
 										width={48}
 										height={48}

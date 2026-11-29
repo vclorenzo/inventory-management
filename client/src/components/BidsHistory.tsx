@@ -5,6 +5,7 @@ import { BidItem, CompletedBidEntry } from '@/types/pages/Bids'
 import { formatEndedAt } from '@/utils/dateFormatter'
 import { CircularProgress } from '@mui/material'
 import Image from 'next/image'
+import { getProductImageSrc } from '@/utils/productImage'
 import Link from '@/components/LocalizedLink'
 
 const formatPrice = (amount: number, currency: string) =>
@@ -57,7 +58,7 @@ function BidHistoryCard({ shop, item }: CompletedBidEntry) {
 					className="relative h-20 w-20 shrink-0 overflow-hidden border border-[#ebebeb] bg-white"
 				>
 					<Image
-						src={item.image}
+						src={getProductImageSrc(item.image)}
 						alt={item.title}
 						fill
 						className="object-cover"

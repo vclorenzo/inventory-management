@@ -22,18 +22,7 @@ import ProductRating from '@/components/ProductRating'
 import { marketplaceProductBreadcrumbs } from '@/constants/breadcrumbs'
 import { PRODUCT_STATUS } from '@/constants/productStatus'
 
-const productImageUrls = (length: number) => {
-	const images = []
-	for (let i = 0; i < length; i++) {
-		images.push({
-			src: `https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product${
-				Math.floor(Math.random() * 3) + 1
-			}.png`,
-		})
-	}
-
-	return images
-}
+import { getProductImages } from '@/utils/productImage'
 
 const stockTone = (qty: number) => {
 	if (qty <= 0) return 'bg-red-50 text-red-700 ring-red-200'
@@ -99,7 +88,7 @@ const ProductDetails = ({ params }: { params: { productId: string } }) => {
 		)
 	}
 
-	const images = productImageUrls(3)
+	const images = getProductImages(product.images)
 	const inStock = product.stockQuantity > 0
 	const canPurchase =
 		inStock && product.status === PRODUCT_STATUS.Available

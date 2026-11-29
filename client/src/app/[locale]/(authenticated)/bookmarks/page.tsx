@@ -7,18 +7,11 @@ import Image from 'next/image'
 import Link from '@/components/LocalizedLink'
 import { useState } from 'react'
 import { useGetBookmarksQuery } from '@/state/internal/bookmarksApi'
+import { Product } from '@/types/pages/Products'
 import { formatPeso } from '@/utils/priceFormatter'
+import { getProductImageSrc } from '@/utils/productImage'
 
 type BookmarkTab = 'Marketplace' | 'Auction'
-
-const productImageUrl = (productId: string) => {
-	let hash = 0
-	for (let i = 0; i < productId.length; i++) {
-		hash = (hash * 31 + productId.charCodeAt(i)) >>> 0
-	}
-	const index = (hash % 3) + 1
-	return `https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product${index}.png`
-}
 
 const Bookmarks = () => {
 	const [activeTab, setActiveTab] = useState<BookmarkTab>('Marketplace')
@@ -102,7 +95,9 @@ const Bookmarks = () => {
 								>
 									<div className="mx-auto h-36 w-36">
 										<Image
-											src={productImageUrl(item.productId)}
+											src={getProductImageSrc(
+												isAuction ? undefined : (item as Product).images?.[0],
+											)}
 											alt={item.name}
 											width={150}
 											height={150}

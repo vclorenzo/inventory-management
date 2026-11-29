@@ -5,7 +5,32 @@ import {
   bulkCreateProducts as importProducts,
   CsvValidationError,
 } from "#services/upload.service.ts";
+import { createProductImageUploads } from "#utils/s3.ts";
 import { Request, Response } from "express";
+
+export const presignProductImages = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const userId = (req.user as { id?: string })?.id;
+    if (!userId) {
+      res.status(401).json({ message: "Authentication required" });
+      return;
+    }
+
+    const uploads = await createProductImageUploads(userId, req.body.files);
+    res.status(200).json({ data: uploads });
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ message: error.message });
+      return;
+    }
+
+    logger.error("Failed to create product image upload URLs", error);
+    res.status(500).json({ message: "Failed to prepare image upload" });
+  }
+};
 
 export const downloadProductTemplate = (
   _req: Request,

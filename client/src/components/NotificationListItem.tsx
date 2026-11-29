@@ -2,7 +2,7 @@
 
 import { NotificationItem } from '@/types/pages/Notifications'
 import { formatEndedAt } from '@/utils/dateFormatter'
-import { getProductImageUrl } from '@/utils/productImage'
+import { getProductImageSrc } from '@/utils/productImage'
 import { Package } from 'lucide-react'
 import Image from 'next/image'
 import Link from '@/components/LocalizedLink'
@@ -33,7 +33,7 @@ function NotificationListItem({
 
 	useEffect(() => {
 		setHasImageError(false)
-	}, [notification.productId])
+	}, [notification.productId, notification.image])
 	const isUnread = !notification.readAt
 	const href = getNotificationHref(notification)
 	const className =
@@ -53,7 +53,7 @@ function NotificationListItem({
 				</div>
 			) : (
 				<Image
-					src={getProductImageUrl(notification.productId)}
+					src={getProductImageSrc(notification.image)}
 					alt={notification.title}
 					width={IMAGE_SIZE}
 					height={IMAGE_SIZE}
