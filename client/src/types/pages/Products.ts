@@ -17,6 +17,7 @@ export interface Product {
 	paymentMethods: string[]
 	meetupLocations: meetupLocations[]
 	shippingDetails: string | null
+	images: string[]
 	userId: string
 }
 
@@ -32,6 +33,7 @@ export interface NewProduct {
 	paymentMethods?: string[]
 	meetupLocations?: meetupLocations[]
 	shippingDetails?: string | null
+	images?: string[]
 }
 
 export type ProductFormValues = {
@@ -46,6 +48,18 @@ export type ProductFormValues = {
 	paymentMethods: string[]
 	meetupLocations: meetupLocations[]
 	shippingDetails: string | null
+	images: string[]
+}
+
+export type ProductImageUploadFile = {
+	name: string
+	type: string
+	size: number
+}
+
+export type ProductImageUpload = {
+	uploadUrl: string
+	publicUrl: string
 }
 
 export type UpdateProduct = ProductFormValues & {

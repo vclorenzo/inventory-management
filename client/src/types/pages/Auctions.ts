@@ -29,7 +29,7 @@ export interface Auction extends Omit<Product, 'status' | 'rating' | 'stockQuant
 
 export type AuctionFormValues = Omit<
 	ProductFormValues,
-	'stockQuantity' | 'status'
+	'stockQuantity' | 'status' | 'images'
 > & {
 	status: AuctionStatus
 	biddingEndsAt: string

@@ -32,5 +32,6 @@ export function productToFormValues(product: Product): ProductFormValues {
       product.shippingDetails === null || product.shippingDetails === undefined
         ? ""
         : product.shippingDetails,
+    images: Array.isArray(product.images) ? [...product.images] : [],
   };
 }

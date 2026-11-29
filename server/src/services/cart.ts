@@ -4,9 +4,6 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-const DEFAULT_PRODUCT_IMAGE =
-  "https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product1.png";
-
 export type CartItemResponse = {
   id: string;
   image: string;
@@ -57,7 +54,7 @@ const formatCartGroups = (
 
     groups.get(shopKey)!.items.push({
       id: item.cartItemId,
-      image: DEFAULT_PRODUCT_IMAGE,
+      image: item.product.images[0] ?? "",
       title: item.product.name,
       unitPrice: item.product.price,
       quantity: item.quantity,

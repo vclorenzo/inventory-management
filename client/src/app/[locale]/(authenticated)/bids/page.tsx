@@ -5,6 +5,7 @@ import Header from '@/components/Header'
 import { useBids } from '@/hooks/useBids'
 import { CircularProgress } from '@mui/material'
 import Image from 'next/image'
+import { getProductImageSrc } from '@/utils/productImage'
 import Link from '@/components/LocalizedLink'
 
 const formatPrice = (amount: number, currency: string) =>
@@ -74,7 +75,7 @@ function Bids() {
 											className="relative h-[80px] w-[80px] shrink-0 overflow-hidden border border-[#ebebeb] bg-white"
 										>
 											<Image
-												src={item.image}
+												src={getProductImageSrc(item.image)}
 												alt={item.title}
 												fill
 												className="object-cover"

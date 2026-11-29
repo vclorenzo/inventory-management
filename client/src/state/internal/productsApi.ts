@@ -3,6 +3,8 @@ import {
 	NewProduct,
 	ProductBulkUploadResult,
 	ProductCsvRowError,
+	ProductImageUpload,
+	ProductImageUploadFile,
 	UpdateProduct,
 } from '@/types/pages/Products'
 import { isProductStatus } from '@/constants/productStatus'
@@ -153,6 +155,19 @@ export const productsApi = api.injectEndpoints({
 			invalidatesTags: ['Products'],
 		}),
 
+		presignProductImages: builder.mutation<
+			ProductImageUpload[],
+			ProductImageUploadFile[]
+		>({
+			query: (files) => ({
+				url: '/products/images/presign',
+				method: 'POST',
+				body: { files },
+			}),
+			transformResponse: (response: { data?: ProductImageUpload[] }) =>
+				Array.isArray(response.data) ? response.data : [],
+		}),
+
 		bulkCreateProducts: builder.mutation<ProductBulkUploadResult, File>({
 			query: (file) => {
 				const body = new FormData()
@@ -203,6 +218,7 @@ export const {
 	useCreateProductMutation,
 	useUpdateProductMutation,
 	useDeleteProductMutation,
+	usePresignProductImagesMutation,
 	useBulkCreateProductsMutation,
 	useLazyDownloadProductTemplateQuery,
 } = productsApi

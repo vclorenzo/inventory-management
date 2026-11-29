@@ -141,6 +141,7 @@ export const createProduct = async (
       paymentMethods,
       meetupLocations,
       shippingDetails,
+      images,
     } = req.body;
     const product = await productService.createProduct({
       name,
@@ -156,6 +157,7 @@ export const createProduct = async (
       paymentMethods,
       meetupLocations,
       shippingDetails,
+      images,
     });
     res.status(201).json({ data: product });
   } catch (error: any) {

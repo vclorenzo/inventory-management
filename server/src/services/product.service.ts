@@ -4,6 +4,7 @@ import {
   resolveProductStatus,
 } from "#src/constants/productStatus.ts";
 import { AppError } from "#error/AppError.ts";
+import { assertOwnedProductImageUrls } from "#utils/s3.ts";
 import logger from "#config/logger.ts";
 import {
   notifyMarketplacePriceDrop,
@@ -247,6 +248,7 @@ export const createProduct = async ({
   paymentMethods = [],
   meetupLocations = [],
   shippingDetails,
+  images,
 }: {
   name: string;
   userId: string;
@@ -261,8 +263,12 @@ export const createProduct = async ({
   paymentMethods?: string[];
   meetupLocations?: Prisma.InputJsonValue;
   shippingDetails?: string | null;
+  images?: string[];
 }) => {
   try {
+    const productImages =
+      images === undefined ? [] : assertOwnedProductImageUrls(images, userId);
+
     return await prisma.products.create({
       data: {
         name,
@@ -281,6 +287,7 @@ export const createProduct = async ({
         paymentMethods,
         meetupLocations,
         shippingDetails,
+        images: productImages,
       },
     });
   } catch (error) {
@@ -301,6 +308,7 @@ type ProductUpdatePayload = {
   paymentMethods?: string[];
   meetupLocations?: Prisma.InputJsonValue;
   shippingDetails?: string | null;
+  images?: string[];
 };
 
 export const updateProduct = async (id: string, data: ProductUpdatePayload) => {
@@ -336,6 +344,13 @@ export const updateProduct = async (id: string, data: ProductUpdatePayload) => {
           meetupLocations: data.meetupLocations,
           shippingDetails: data.shippingDetails,
         };
+
+        if (data.images !== undefined) {
+          updateData.images = assertOwnedProductImageUrls(
+            data.images,
+            lockedProduct.userId,
+          );
+        }
 
         if (shouldWriteStatus) {
           updateData.status = resolveProductStatus({

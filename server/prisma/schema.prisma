@@ -106,6 +106,7 @@ model Products {
   paymentMethods   String[]      @default([])
   meetupLocations  Json          @default(dbgenerated("'[]'::jsonb"))
   shippingDetails  String?
+  images           String[]      @default([])
   owner            Users         @relation(fields: [userId], references: [userId])
   Sales            Sales[]
   Purchases        Purchases[]

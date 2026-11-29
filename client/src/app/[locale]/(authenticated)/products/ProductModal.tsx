@@ -1,10 +1,12 @@
 import ReactHookForm from '@/components/forms/ReactHookForm'
+import ImageUpload from '@/components/forms/ImageUpload'
 import Header from '@/components/Header'
 import { buildProductFormFields } from '@/constants/ProductForm'
 import { PRODUCT_STATUS } from '@/constants/productStatus'
 import { ReusableFieldConfig } from '@/types/components/ReactHookForm'
+import { useProductImageUpload } from '@/hooks/useProductImageUpload'
 import { ProductFormValues } from '@/types/pages/Products'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Plus, Trash2, XCircleIcon } from 'lucide-react'
 
@@ -35,6 +37,7 @@ const EMPTY_PRODUCT_FORM: ProductFormValues = {
 	paymentMethods: [],
 	meetupLocations: [createMeetupLocation()],
 	shippingDetails: '',
+	images: [],
 }
 
 const ProductModal = ({
@@ -46,6 +49,9 @@ const ProductModal = ({
 }: ProductModalProps) => {
 	const [paymentMethodInput, setPaymentMethodInput] = useState('')
 	const [submitError, setSubmitError] = useState<string | null>(null)
+	const [pendingImages, setPendingImages] = useState<File[]>([])
+	const [existingImages, setExistingImages] = useState<string[]>([])
+	const { uploadImages, isUploading, progress } = useProductImageUpload()
 
 	const form = useForm<ProductFormValues>()
 	const {
@@ -60,11 +66,18 @@ const ProductModal = ({
 	const paymentMethods = watch('paymentMethods') ?? []
 	const meetupLocations = watch('meetupLocations') ?? []
 
+	// Identifies the current modal session (draft). Bumped on every close and
+	// reopen so late results from an earlier submission can be ignored.
+	const sessionRef = useRef(0)
+
 	useEffect(() => {
+		sessionRef.current += 1
 		if (!isOpen) return
 		reset(defaultValues ?? EMPTY_PRODUCT_FORM)
 		setPaymentMethodInput('')
 		setSubmitError(null)
+		setPendingImages([])
+		setExistingImages(defaultValues?.images ?? [])
 	}, [isOpen, defaultValues, reset])
 
 	useEffect(() => {
@@ -167,11 +180,19 @@ const ProductModal = ({
 	}
 
 	const onSubmit = async (data: ProductFormValues) => {
+		const session = sessionRef.current
+		const isActive = () => sessionRef.current === session
 		setSubmitError(null)
 		try {
-			await Promise.resolve(onSend(data))
+			const uploadedUrls = await uploadImages(pendingImages)
+			if (!isActive()) return
+			await Promise.resolve(
+				onSend({ ...data, images: [...existingImages, ...uploadedUrls] }),
+			)
+			if (!isActive()) return
 			onClose()
 		} catch (error) {
+			if (!isActive()) return
 			setSubmitError(
 				error instanceof Error
 					? error.message
@@ -183,8 +204,8 @@ const ProductModal = ({
 	if (!isOpen) return null
 
 	return (
-		<div className="fixed inset-0 z-20 h-full w-full overflow-y-auto bg-gray-600 bg-opacity-50">
-			<div className="relative top-20 mx-auto w-[fit-content] rounded-md border bg-white p-5 shadow-lg">
+		<div className="fixed inset-0 z-20 flex overflow-hidden bg-gray-600 bg-opacity-50 p-3 sm:p-6">
+			<div className="m-auto max-h-full w-full max-w-xl overflow-y-auto overflow-x-hidden rounded-md border bg-white p-4 shadow-lg sm:p-5">
 				<div className="flex flex-row items-center justify-between">
 					<Header
 						name={defaultValues ? 'Edit Product' : 'Create New Product'}
@@ -198,12 +219,26 @@ const ProductModal = ({
 					fields={fields}
 					onSubmit={onSubmit}
 					submitLabel="Save"
-					isSubmitting={isProductLoading}
+					isSubmitting={isProductLoading || isUploading}
 					className="flex flex-col gap-4"
 				>
 					<div className="mt-2 space-y-5">
 						<input type="hidden" {...register('paymentMethods')} />
 						<input type="hidden" {...register('meetupLocations')} />
+
+						<ImageUpload
+							label="Product Images"
+							value={pendingImages}
+							onChange={setPendingImages}
+							existingUrls={existingImages}
+							onRemoveExisting={(url) =>
+								setExistingImages((current) =>
+									current.filter((existing) => existing !== url),
+								)
+							}
+							disabled={isProductLoading || isUploading}
+							uploadProgress={isUploading ? progress : null}
+						/>
 
 						<div className="space-y-2">
 							<label className="min-w-[200px] font-bold">Payment Methods</label>
@@ -220,12 +255,12 @@ const ProductModal = ({
 											}
 										}}
 										placeholder="Add a payment method like GCash or Cash"
-										className="flex-1 rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+										className="min-w-0 flex-1 rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
 									/>
 									<button
 										type="button"
 										onClick={addPaymentMethod}
-										className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+										className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
 									>
 										<Plus className="h-4 w-4" />
 										Add

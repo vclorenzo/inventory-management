@@ -11,6 +11,7 @@ export interface NotificationItem {
 	type: NotificationType
 	listingType: NotificationListingType
 	productId: string
+	image?: string | null
 	title: string
 	message: string
 	metadata: Record<string, unknown>

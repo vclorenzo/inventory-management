@@ -102,7 +102,7 @@ const ReactHookForm = <TFormValues extends FieldValues>({
               {field.label}
             </label>
 
-            <div className="flex flex-col min-w-[336px]">
+            <div className="flex flex-col w-full min-w-0 sm:min-w-[336px]">
               {field.type === "select" ? (
                 (() => {
                   const selectRegister = register(field.name, field.rules);

@@ -14,9 +14,6 @@ import { Prisma, PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-const DEFAULT_PRODUCT_IMAGE =
-  "https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product1.png";
-
 const highestValidBidOrder = [
   { offerPrice: "desc" as const },
   { updated_at: "asc" as const },
@@ -96,7 +93,8 @@ const formatBidGroups = (
     groups.get(shopKey)!.items.push({
       id: bid.bidId,
       productId: bid.productId,
-      image: DEFAULT_PRODUCT_IMAGE,
+      // Auctions don't have uploaded images yet; the client shows its fallback.
+      image: "",
       title: bid.auction.name,
       startingPrice: bid.auction.price,
       offerPrice: bid.offerPrice,

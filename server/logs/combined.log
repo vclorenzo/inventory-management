@@ -1138,4 +1138,109 @@
 {"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-10-10T00:42:43.900Z"}
 {"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-10-10T00:42:43.906Z"}
 {"level":"info","message":"User tbridywater2@wikimedia.org retrieved successfully","service":"acquisitions-api","timestamp":"2026-10-10T00:42:43.909Z"}
-{"level":"info","message":"Profile tbridywater2@wikimedia.org retrieved successfully","service":"acquisitions-api","timestamp":"2026-10-10T00:42:43.979Z"}
+{"level":"info","message":"Profile tbridywater2@wikimedia.org retrieved successfully","service":"acquisitions-api","timestamp":"2026-10-10T00:42:43.979Z"}{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-25T15:13:38.785Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-25T15:13:42.600Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-25T15:13:42.612Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-25T15:13:42.744Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-25T16:39:08.650Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-28T17:11:50.486Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-28T17:11:54.428Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-28T17:11:54.438Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-28T17:11:54.550Z"}
+{"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-11-28T17:21:02.831Z"}
+{"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-11-28T17:21:06.524Z"}
+{"level":"error","message":"Invalid credentials","service":"acquisitions-api","timestamp":"2026-11-28T17:21:10.334Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-28T17:21:22.375Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-28T17:21:22.382Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-28T17:21:22.515Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-28T17:27:33.996Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-28T17:27:34.005Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-28T17:27:34.477Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:15:12.900Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:19:15.315Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:25:44.524Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:25:55.675Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:26:50.381Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:37:08.463Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T00:37:21.886Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:37:21.894Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:37:22.017Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:39:21.390Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T00:39:49.687Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:39:49.692Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:39:50.055Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:43:13.349Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:43:13.411Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:44:20.041Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:44:55.625Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:44:55.663Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:46:02.040Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:47:16.248Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:47:36.424Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:48:19.192Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:49:22.538Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:54:05.133Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:54:13.322Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:54:45.965Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:54:48.508Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T00:56:33.800Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:56:33.805Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:56:36.852Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:56:49.733Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:56:49.761Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T00:57:05.402Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:57:05.411Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:57:05.936Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:57:30.942Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T00:57:31.031Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:58:58.276Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T00:59:08.420Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T01:00:02.365Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T01:00:02.429Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T01:01:32.627Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T01:01:34.207Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T01:01:52.557Z"}
+{"level":"info","message":"User test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T01:01:52.559Z"}
+{"level":"info","message":"Profile test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T01:01:52.632Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T01:08:03.532Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T01:08:03.603Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T01:08:03.768Z"}
+{"level":"info","message":"User test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T01:08:03.770Z"}
+{"level":"info","message":"Profile test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T01:08:03.813Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T07:18:26.827Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T07:18:42.817Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:18:42.827Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:18:42.962Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:19:22.308Z"}
+{"level":"info","message":"User test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T07:19:22.318Z"}
+{"level":"info","message":"Profile test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T07:19:22.385Z"}
+{"level":"info","message":"User signed out successfully","service":"acquisitions-api","timestamp":"2026-11-29T07:19:33.088Z"}
+{"level":"info","message":"User signed in successfully: test2@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T07:19:35.954Z"}
+{"level":"info","message":"User authenticated test2@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-11-29T07:19:35.961Z"}
+{"level":"info","message":"User authenticated test2@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-11-29T07:19:36.108Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T07:20:08.913Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:20:08.921Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:20:09.040Z"}
+{"level":"info","message":"User authenticated test2@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-11-29T07:32:37.596Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:32:37.878Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T07:33:50.101Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T07:36:23.400Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:36:23.407Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:36:23.757Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:36:56.152Z"}
+{"level":"info","message":"User test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T07:36:56.155Z"}
+{"level":"info","message":"Profile test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T07:36:56.218Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:37:14.870Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:39:21.559Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T07:39:27.725Z"}
+{"level":"info","message":"User test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T07:39:27.727Z"}
+{"level":"info","message":"Profile test1@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T07:39:27.739Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-11-29T07:57:24.023Z"}
+{"level":"info","message":"User signed in successfully: test2@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T08:11:03.719Z"}
+{"level":"info","message":"User authenticated test2@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-11-29T08:11:03.730Z"}
+{"level":"info","message":"User authenticated test2@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-11-29T08:11:05.112Z"}
+{"level":"info","message":"Profile test2@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-11-29T08:11:07.770Z"}
+{"level":"info","message":"User signed out successfully","service":"acquisitions-api","timestamp":"2026-11-29T08:11:09.690Z"}
+{"level":"info","message":"User signed in successfully: test1@gmail.com","service":"acquisitions-api","timestamp":"2026-11-29T08:11:13.035Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T08:11:13.041Z"}
+{"level":"info","message":"User authenticated test1@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-11-29T08:11:13.126Z"}

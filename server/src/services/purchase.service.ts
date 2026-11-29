@@ -12,9 +12,6 @@ const prisma = new PrismaClient()
 
 const SHIPPING_FEE = 50
 
-const DEFAULT_PRODUCT_IMAGE =
-	'https://s3-inventory-management-img-bucket.s3.ap-southeast-2.amazonaws.com/product1.png'
-
 const cartItemInclude = {
 	product: {
 		include: {
@@ -138,7 +135,7 @@ export const getPurchasesByUserId = async (
 			orderId: purchase.orderId,
 			productId: purchase.productId,
 			productName: purchase.product.name,
-			image: DEFAULT_PRODUCT_IMAGE,
+			image: purchase.product.images[0] ?? '',
 			brand: purchase.product.brand,
 			condition: purchase.product.condition,
 			quantity: purchase.quantity,
