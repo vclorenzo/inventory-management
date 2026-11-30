@@ -1,36 +1,48 @@
-import { externalApi } from "@/state/externalApi";
-import { Region, Province, City, Barangay } from "@/types/pages/Psgc";
+import { api } from "@/state/api";
+import { Barangay, City, Province, Region } from "@/types/pages/Psgc";
 
-const baseURL = "https://psgc.gitlab.io/api";
+type PsgcResponse<T> = { data: T[] };
 
-export const psgcApi = externalApi.injectEndpoints({
+const unwrap = <T>(response: PsgcResponse<T>) => response.data;
+
+export const psgcApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getRegions: builder.query<Region[], void>({
-      query: () => ({
-        url: `${baseURL}/regions/`,
-        method: "GET",
-      }),
+      query: () => ({ url: "/psgc/regions", method: "GET" }),
+      transformResponse: unwrap<Region>,
       keepUnusedDataFor: 60 * 60,
     }),
     getProvinces: builder.query<Province[], string>({
       query: (regionCode) => ({
-        url: `${baseURL}/regions/${regionCode}/provinces/`,
+        url: `/psgc/regions/${regionCode}/provinces`,
         method: "GET",
       }),
+      transformResponse: unwrap<Province>,
+      keepUnusedDataFor: 60 * 60,
+    }),
+    getCitiesByRegion: builder.query<City[], string>({
+      query: (regionCode) => ({
+        url: `/psgc/regions/${regionCode}/cities`,
+        method: "GET",
+      }),
+      transformResponse: unwrap<City>,
       keepUnusedDataFor: 60 * 60,
     }),
     getCities: builder.query<City[], string>({
       query: (provinceCode) => ({
-        url: `${baseURL}/provinces/${provinceCode}/cities-municipalities/`,
+        url: `/psgc/provinces/${provinceCode}/cities`,
         method: "GET",
       }),
+      transformResponse: unwrap<City>,
       keepUnusedDataFor: 60 * 60,
     }),
     getBarangays: builder.query<Barangay[], string>({
       query: (cityCode) => ({
-        url: `${baseURL}/cities-municipalities/${cityCode}/barangays/`,
+        url: `/psgc/cities/${cityCode}/barangays`,
         method: "GET",
       }),
+      transformResponse: unwrap<Barangay>,
+      keepUnusedDataFor: 60 * 60,
     }),
   }),
 });
@@ -38,6 +50,7 @@ export const psgcApi = externalApi.injectEndpoints({
 export const {
   useGetRegionsQuery,
   useGetProvincesQuery,
+  useGetCitiesByRegionQuery,
   useGetCitiesQuery,
   useGetBarangaysQuery,
 } = psgcApi;

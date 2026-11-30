@@ -22,6 +22,7 @@ import bidRoutes from "./routes/bid.routes";
 import purchaseRoutes from "./routes/purchase.routes";
 import bookmarkRoutes from "./routes/bookmark.routes";
 import notificationRoutes from "./routes/notification.routes";
+import psgcRoutes from "./routes/psgc.routes";
 import { parseReviewPagination } from "#middleware/pagination.middleware.ts";
 import { settleExpiredAuctions } from "#services/auction.service.ts";
 import logger from "#config/logger.ts";
@@ -70,6 +71,7 @@ app.use("/bids", bidRoutes);
 app.use("/purchases", purchaseRoutes);
 app.use("/bookmarks", bookmarkRoutes);
 app.use("/notifications", notificationRoutes);
+app.use("/psgc", psgcRoutes);
 
 // Error Handler
 app.use(errorHandler);
