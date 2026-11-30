@@ -4,6 +4,7 @@ import type {
 } from "@/types/components/ReactHookForm";
 import type { SignUpFormValues } from "@/types/pages/User";
 import type { UseFormGetValues } from "react-hook-form";
+import { validatePassword } from "@/constants/PasswordPolicy";
 type Args = {
   roleOptions: SelectOption[];
   getValues: UseFormGetValues<SignUpFormValues>;
@@ -37,12 +38,10 @@ export function buildSignupFormFields({
       name: "password",
       label: "Password",
       type: "password",
+      autoComplete: "new-password",
       rules: {
         required: "Password is required",
-        minLength: {
-          value: 6,
-          message: "Password must be at least 6 characters",
-        },
+        validate: validatePassword,
         maxLength: {
           value: 128,
           message: "Password must be at most 128 characters",

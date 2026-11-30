@@ -1,0 +1,10 @@
+[32minfo[39m: Socket.IO initialized {"service":"acquisitions-api","timestamp":"2026-11-30T03:01:18.558Z"}
+server is running on port 8123
+127.0.0.1 - - [30/Nov/2026:03:01:28 +0000] "GET /psgc/regions HTTP/1.1" 200 1026
+127.0.0.1 - - [30/Nov/2026:03:01:29 +0000] "GET /psgc/regions/0500000000/provinces HTTP/1.1" 200 261
+127.0.0.1 - - [30/Nov/2026:03:01:29 +0000] "GET /psgc/provinces/0500500000/cities HTTP/1.1" 200 740
+127.0.0.1 - - [30/Nov/2026:03:01:29 +0000] "GET /psgc/regions/1300000000/cities HTTP/1.1" 200 1372
+127.0.0.1 - - [30/Nov/2026:03:01:29 +0000] "GET /psgc/provinces/0500500000/cities HTTP/1.1" 200 740
+127.0.0.1 - - [30/Nov/2026:03:01:29 +0000] "GET /psgc/cities/0500501000/barangays HTTP/1.1" 200 2297
+127.0.0.1 - - [30/Nov/2026:03:01:29 +0000] "GET /psgc/regions/abc/provinces HTTP/1.1" 400 33
+127.0.0.1 - - [30/Nov/2026:03:01:29 +0000] "GET /psgc/cities/9999999999/barangays HTTP/1.1" 404 32

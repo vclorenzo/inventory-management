@@ -73,11 +73,11 @@ export type AddressRequest = {
   streetName?: string;
   postalCode?: string;
   region?: string;
-  province?: string;
+  province?: string | null;
   city?: string;
   barangay?: string;
   regionCode?: string;
-  provinceCode?: string;
+  provinceCode?: string | null;
   cityCode?: string;
   barangayCode?: string;
   isDefault?: boolean;

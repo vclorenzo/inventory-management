@@ -24,7 +24,7 @@ export function buildLoginFormFields({
       name: "password",
       label: "Password",
       type: "password",
-      autoComplete: "password",
+      autoComplete: "current-password",
       rules: {
         required: "Password is required",
         minLength: {

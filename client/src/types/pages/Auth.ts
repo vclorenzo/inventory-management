@@ -5,21 +5,24 @@ export type SignUpRequest = {
 	role: string;
 };
 
-export type SignInRequest = {
-	email: string;
-	password: string;
-};
-
 export type SignUpResponse = {
 	message: string;
 	data: {
-		userId: string;
-		profileId: string;
-		name: string;
 		email: string;
-		role: string;
-		created_at: string;
+		username: string;
+		needsConfirmation: boolean;
 	};
+};
+
+export type ConfirmSignUpRequest = {
+	email: string;
+	username: string;
+	code: string;
+};
+
+export type SignInRequest = {
+	email: string;
+	password: string;
 };
 
 export type SignInResponse = {
@@ -30,6 +33,30 @@ export type SignInResponse = {
 		role: string;
 		userId?: string;
 	};
+};
+
+/** Returned with HTTP 409 when Cognito requires a new password first. */
+export type NewPasswordRequiredResponse = {
+	message: string;
+	challenge: 'NEW_PASSWORD_REQUIRED';
+};
+
+export type NewPasswordRequest = {
+	password: string;
+};
+
+export type ForgotPasswordRequest = {
+	email: string;
+};
+
+export type ConfirmForgotPasswordRequest = {
+	email: string;
+	code: string;
+	password: string;
+};
+
+export type MessageResponse = {
+	message: string;
 };
 
 export type MeResponse = {

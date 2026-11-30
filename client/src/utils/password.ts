@@ -1,3 +1,5 @@
+import { COGNITO_SPECIAL_CHARACTER } from '@/constants/PasswordPolicy'
+
 export type PasswordRequirement = {
 	id: string
 	label: string
@@ -28,7 +30,7 @@ export const PASSWORD_REQUIREMENTS: PasswordRequirement[] = [
 	{
 		id: 'special',
 		label: 'One special character',
-		test: (password) => /[^A-Za-z0-9]/.test(password),
+		test: (password) => COGNITO_SPECIAL_CHARACTER.test(password),
 	},
 ]
 
@@ -44,6 +46,9 @@ export function validatePasswordStrength(password: string) {
 	const unmet = getPasswordRequirementStatus(password).filter(
 		(requirement) => !requirement.met,
 	)
-	if (unmet.length === 0) return true
-	return 'Password does not meet all requirements'
+	if (unmet.length > 0) return 'Password does not meet all requirements'
+	if (password !== password.trim()) {
+		return 'Password must not start or end with a space'
+	}
+	return true
 }

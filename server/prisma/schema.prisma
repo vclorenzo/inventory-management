@@ -17,6 +17,7 @@ model Users {
   userId String @id @default(uuid())
   name   String
   email  String @unique
+  cognitoSub String? @unique
   password String
   role  String
   created_at DateTime @default(now())

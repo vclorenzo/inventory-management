@@ -135,7 +135,8 @@ const AddressModal = ({
     [setValue],
   );
 
-  const { regions, provinces, cities, barangays } = useAdressDropdowns({
+  const { regions, provinces, cities, barangays, isProvinceOptional } =
+    useAdressDropdowns({
     regionCode: region,
     provinceCode: province,
     cityCode: city,
@@ -168,6 +169,7 @@ const AddressModal = ({
         isRegionSelected: Boolean(region),
         isProvinceSelected: Boolean(province),
         isCitySelected: Boolean(city),
+        isProvinceOptional,
         regionValue,
         provinceValue,
         cityValue,
@@ -183,6 +185,7 @@ const AddressModal = ({
       handleChangeCity,
       handleChangeProvince,
       handleChangeRegion,
+      isProvinceOptional,
       province,
       provinceOptions,
       provinceValue,
@@ -226,11 +229,15 @@ const AddressModal = ({
               streetName: values.streetName.trim(),
               postalCode: values.postalCode.trim() || undefined,
               region: findLabel(regionOptions, values.region),
-              province: findLabel(provinceOptions, values.province),
+              // null (not undefined) so editing into a province-free region
+              // clears the stored province; JSON drops undefined fields.
+              province: values.province
+                ? findLabel(provinceOptions, values.province)
+                : null,
               city: findLabel(cityOptions, values.city),
               barangay: findLabel(barangayOptions, values.barangay),
               regionCode: values.region || undefined,
-              provinceCode: values.province || undefined,
+              provinceCode: values.province || null,
               cityCode: values.city || undefined,
               barangayCode: values.barangay || undefined,
               isDefault: values.isDefault,
