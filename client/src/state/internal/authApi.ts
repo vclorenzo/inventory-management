@@ -1,7 +1,12 @@
 import {
   ChangePasswordRequest,
   ChangePasswordResponse,
+  ConfirmForgotPasswordRequest,
+  ConfirmSignUpRequest,
+  ForgotPasswordRequest,
   MeResponse,
+  MessageResponse,
+  NewPasswordRequest,
   SignInRequest,
   SignInResponse,
   SignUpRequest,
@@ -17,7 +22,13 @@ export const authApi = api.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["Auth"],
+    }),
+    confirmSignUp: builder.mutation<MessageResponse, ConfirmSignUpRequest>({
+      query: (body) => ({
+        url: "/auth/confirm",
+        method: "POST",
+        body,
+      }),
     }),
     signIn: builder.mutation<SignInResponse, SignInRequest>({
       query: (body) => ({
@@ -26,6 +37,31 @@ export const authApi = api.injectEndpoints({
         body,
       }),
       invalidatesTags: ["Auth"],
+    }),
+    newPassword: builder.mutation<SignInResponse, NewPasswordRequest>({
+      query: (body) => ({
+        url: "/auth/new-password",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Auth"],
+    }),
+    forgotPassword: builder.mutation<MessageResponse, ForgotPasswordRequest>({
+      query: (body) => ({
+        url: "/auth/forgot-password",
+        method: "POST",
+        body,
+      }),
+    }),
+    confirmForgotPassword: builder.mutation<
+      MessageResponse,
+      ConfirmForgotPasswordRequest
+    >({
+      query: (body) => ({
+        url: "/auth/confirm-forgot-password",
+        method: "POST",
+        body,
+      }),
     }),
     signOut: builder.mutation<{ message: string }, void>({
       query: () => ({
@@ -54,7 +90,11 @@ export const authApi = api.injectEndpoints({
 export const {
   useMeQuery,
   useSignUpMutation,
+  useConfirmSignUpMutation,
   useSignInMutation,
+  useNewPasswordMutation,
+  useForgotPasswordMutation,
+  useConfirmForgotPasswordMutation,
   useSignOutMutation,
   useChangePasswordMutation,
 } = authApi;

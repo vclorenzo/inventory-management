@@ -23,6 +23,7 @@ type AddressArgs = {
   isRegionSelected: boolean;
   isProvinceSelected: boolean;
   isCitySelected: boolean;
+  isProvinceOptional?: boolean;
   regionValue: string;
   provinceValue: string;
   cityValue: string;
@@ -98,6 +99,7 @@ export function buildAddressLocationFields({
   isRegionSelected,
   isProvinceSelected,
   isCitySelected,
+  isProvinceOptional = false,
   regionValue,
   provinceValue,
   cityValue,
@@ -121,10 +123,10 @@ export function buildAddressLocationFields({
       type: "select",
       placeholder: "Select Province",
       options: provinceOptions,
-      disabled: !isRegionSelected,
+      disabled: !isRegionSelected || isProvinceOptional,
       rules: {
         validate: (v) => {
-          if (!regionValue) return true;
+          if (!regionValue || isProvinceOptional) return true;
           return typeof v === "string" && v
             ? true
             : "Province is required when a region is selected";
@@ -138,10 +140,10 @@ export function buildAddressLocationFields({
       type: "select",
       placeholder: "Select City",
       options: cityOptions,
-      disabled: !isProvinceSelected,
+      disabled: !isProvinceSelected && !isProvinceOptional,
       rules: {
         validate: (v) => {
-          if (!provinceValue) return true;
+          if (!provinceValue && !isProvinceOptional) return true;
           return typeof v === "string" && v
             ? true
             : "City is required when a province is selected";
