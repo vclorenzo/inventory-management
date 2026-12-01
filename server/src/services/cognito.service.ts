@@ -1,7 +1,12 @@
 import { createHash, createHmac, createPublicKey, randomBytes, randomUUID } from 'crypto';
 import type { JsonWebKey, KeyObject } from 'crypto';
 import {
+	AdminCreateUserCommand,
+	AdminDeleteUserCommand,
+	AdminLinkProviderForUserCommand,
+	DescribeUserPoolCommand,
 	AdminGetUserCommand,
+	AdminSetUserPasswordCommand,
 	ChangePasswordCommand,
 	CognitoIdentityProviderClient,
 	ConfirmForgotPasswordCommand,
@@ -9,6 +14,7 @@ import {
 	ForgotPasswordCommand,
 	InitiateAuthCommand,
 	ListUsersCommand,
+	ResendConfirmationCodeCommand,
 	RespondToAuthChallengeCommand,
 	SignUpCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
@@ -28,6 +34,7 @@ export interface CognitoIdTokenClaims {
 	name?: string;
 	token_use?: string;
 	'custom:role'?: string;
+	'cognito:username'?: string;
 }
 
 interface TokenResponse {
@@ -38,7 +45,17 @@ export interface GoogleProfile {
 	sub: string;
 	email: string;
 	name: string;
+	/** Cognito username. `Google_<sub>` means the identity is not linked. */
+	username?: string;
 }
+
+/**
+ * Federated (unlinked) Google profiles are named `Google_<subject>`. Cognito
+ * has returned this in different cases (for example `google_...`), so the
+ * check ignores case.
+ */
+export const isFederatedUsername = (username?: string) =>
+	Boolean(username && /^google_/i.test(username));
 
 export type PasswordSignInResult =
 	| { status: 'signed_in'; idToken: string; accessToken: string }
@@ -242,6 +259,20 @@ export const confirmSignUp = async (username: string, code: string) => {
 	);
 };
 
+/** Sends a new sign-up confirmation code for an unconfirmed username. */
+export const resendSignUpCode = async (username: string) => {
+	const config = getCognitoConfig();
+	await run(
+		getCognitoClient().send(
+			new ResendConfirmationCodeCommand({
+				ClientId: config.clientId,
+				Username: username,
+				SecretHash: secretHash(username),
+			}),
+		),
+	);
+};
+
 /** Reads the profile of a Cognito user, used to create the Prisma row. */
 export const getCognitoUser = async (username: string) => {
 	const response = await run(
@@ -286,6 +317,303 @@ export const findUsernameBySub = async (sub: string) => {
 	return username;
 };
 
+/**
+ * True when a confirmed native (non-federated) user owns this email. Needs
+ * the `cognito-idp:ListUsers` permission.
+ */
+export const hasNativeUserWithEmail = async (email: string) =>
+	(await findNativeUsernameByEmail(email)) !== null;
+
+/**
+ * Username of a confirmed native (non-federated) user that owns this email,
+ * or null. Follows PaginationToken because a page can hold only federated or
+ * unconfirmed users while a native match sits on a later one. Needs the
+ * `cognito-idp:ListUsers` permission.
+ */
+export const findNativeUsernameByEmail = async (email: string) => {
+	let paginationToken: string | undefined;
+	do {
+		const response = await run(
+			getCognitoClient().send(
+				new ListUsersCommand({
+					UserPoolId: getCognitoConfig().userPoolId,
+					// Quotes and backslashes are stripped so the value cannot break
+					// out of the quoted filter.
+					Filter: `email = "${email.replace(/["\\]/g, '')}"`,
+					PaginationToken: paginationToken,
+				}),
+			),
+		);
+		const native = (response.Users ?? []).find(
+			(user) =>
+				user.UserStatus !== 'EXTERNAL_PROVIDER' &&
+				user.UserStatus !== 'UNCONFIRMED' &&
+				// Username guard: a Google_ profile can become CONFIRMED if a
+				// password was set on it; never treat that as a native destination.
+				!isFederatedUsername(user.Username),
+		);
+		if (native) return native.Username ?? null;
+		paginationToken = response.PaginationToken;
+	} while (paginationToken);
+	return null;
+};
+
+const readAdminUser = async (username: string) => {
+	try {
+		return await getCognitoClient().send(
+			new AdminGetUserCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+				Username: username,
+			}),
+		);
+	} catch (error) {
+		if ((error as { name?: string }).name === 'UserNotFoundException') {
+			return null;
+		}
+		mapCognitoError(error);
+	}
+};
+
+/** True when this Cognito username is stuck awaiting a permanent password. */
+export const isForceChangePasswordUser = async (username: string) => {
+	const user = await readAdminUser(username);
+	return user?.UserStatus === 'FORCE_CHANGE_PASSWORD';
+};
+
+/**
+ * Native user left in FORCE_CHANGE_PASSWORD after AdminCreateUser succeeded
+ * but password assignment failed. Lookup is by email alias.
+ */
+const findForceChangePasswordUserByEmail = async (email: string) => {
+	const response = await readAdminUser(email);
+	if (!response || response.UserStatus !== 'FORCE_CHANGE_PASSWORD') {
+		return null;
+	}
+	const username = response.Username;
+	if (!username || isFederatedUsername(username)) return null;
+	const sub = response.UserAttributes?.find(
+		(item) => item.Name === 'sub',
+	)?.Value;
+	if (!sub) return null;
+	return { username, sub };
+};
+
+/**
+ * Creates a confirmed native user with the given permanent password. The
+ * username is a random UUID because the pool uses email as an alias.
+ * Returns the username and `sub` so callers can record the subject without a
+ * follow-up profile read.
+ *
+ * If a prior attempt created the user but failed to assign the password, the
+ * retained FORCE_CHANGE_PASSWORD account is reused instead of creating again
+ * (which would hit an email-alias conflict).
+ */
+export const createNativeUser = async ({
+	email,
+	name,
+	password,
+}: {
+	email: string;
+	name: string;
+	password: string;
+}) => {
+	const config = getCognitoConfig();
+
+	const completePassword = async (username: string, sub: string) => {
+		await setPermanentPassword(username, password);
+		return { username, sub };
+	};
+
+	const retained = await findForceChangePasswordUserByEmail(email);
+	if (retained) {
+		return completePassword(retained.username, retained.sub);
+	}
+
+	const username = randomUUID();
+	let created;
+	try {
+		created = await run(
+			getCognitoClient().send(
+				new AdminCreateUserCommand({
+					UserPoolId: config.userPoolId,
+					Username: username,
+					MessageAction: 'SUPPRESS',
+					UserAttributes: [
+						{ Name: 'email', Value: email },
+						{ Name: 'email_verified', Value: 'true' },
+						{ Name: 'name', Value: name },
+						// Informational only; authorization uses the database role.
+						{ Name: 'custom:role', Value: 'user' },
+					],
+				}),
+			),
+		);
+	} catch (error) {
+		// Create lost a race on the email alias; reuse a retained incomplete
+		// account when present so retries do not keep failing on AliasExists.
+		if (
+			error instanceof AppError &&
+			error.statusCode === 409 &&
+			error.message.includes('already exists')
+		) {
+			const again = await findForceChangePasswordUserByEmail(email);
+			if (again) return completePassword(again.username, again.sub);
+		}
+		throw error;
+	}
+
+	const sub = created.User?.Attributes?.find(
+		(item) => item.Name === 'sub',
+	)?.Value;
+	if (!sub) throw new AppError('Account not found', 404);
+
+	// On failure the FORCE_CHANGE_PASSWORD user is retained for retry above.
+	// Callers must not record the subject as imported until this succeeds.
+	return completePassword(username, sub);
+};
+
+/** True when this Cognito user has a linked Google identity. */
+export const hasLinkedGoogleIdentity = async (username: string) => {
+	const response = await run(
+		getCognitoClient().send(
+			new AdminGetUserCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+				Username: username,
+			}),
+		),
+	);
+	const raw = response.UserAttributes?.find(
+		(item) => item.Name === 'identities',
+	)?.Value;
+	if (!raw) return false;
+	try {
+		const identities = JSON.parse(raw) as Array<{ providerName?: string }>;
+		return identities.some((item) => item.providerName === 'Google');
+	} catch {
+		return false;
+	}
+};
+
+/**
+ * Links a Google identity to a native user with AdminLinkProviderForUser so
+ * signing in with Google returns the native user. The federated profile for
+ * `googleSub` must not exist, so delete it first. Needs
+ * `cognito-idp:AdminLinkProviderForUser`.
+ */
+export const linkGoogleIdentity = async (
+	nativeUsername: string,
+	googleSub: string,
+) => {
+	await run(
+		getCognitoClient().send(
+			new AdminLinkProviderForUserCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+				DestinationUser: {
+					ProviderName: 'Cognito',
+					ProviderAttributeValue: nativeUsername,
+				},
+				SourceUser: {
+					ProviderName: 'Google',
+					ProviderAttributeName: 'Cognito_Subject',
+					ProviderAttributeValue: googleSub,
+				},
+			}),
+		),
+	);
+};
+
+/**
+ * True when the pool has a Pre sign-up Lambda attached. The legacy Google
+ * migration deletes a federated profile, which is only safe when that
+ * Lambda will link the identity again. Needs `cognito-idp:DescribeUserPool`.
+ */
+export const isPreSignUpTriggerConfigured = async () => {
+	const response = await run(
+		getCognitoClient().send(
+			new DescribeUserPoolCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+			}),
+		),
+	);
+	return Boolean(response.UserPool?.LambdaConfig?.PreSignUp);
+};
+
+/** Sets a permanent password without the old one (admin API). */
+export const setPermanentPassword = async (
+	username: string,
+	password: string,
+) => {
+	// Legacy Google profiles must be migrated to a native user first; setting
+	// a password here would turn them into a CONFIRMED federated destination.
+	if (isFederatedUsername(username)) {
+		throw new AppError(
+			'Refusing to set a password on a federated user',
+			400,
+		);
+	}
+	await run(
+		getCognitoClient().send(
+			new AdminSetUserPasswordCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+				Username: username,
+				Password: password,
+				Permanent: true,
+			}),
+		),
+	);
+};
+
+/**
+ * Deletes a federated `Google_<sub>` profile so the Pre sign-up Lambda can
+ * link that Google identity to a native user on the next sign-in.
+ */
+export const deleteFederatedUser = async (username: string) => {
+	if (!isFederatedUsername(username)) {
+		throw new AppError('Refusing to delete a non-federated user', 400);
+	}
+	try {
+		await getCognitoClient().send(
+			new AdminDeleteUserCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+				Username: username,
+			}),
+		);
+	} catch (error) {
+		// Already removed by a prior upgrade attempt that failed later.
+		if ((error as { name?: string }).name === 'UserNotFoundException') {
+			return;
+		}
+		mapCognitoError(error);
+	}
+};
+
+/**
+ * Removes the Cognito user for `sub` so they cannot sign in. Missing users
+ * are treated as already removed (recovery after a prior partial delete).
+ */
+export const deleteUserBySub = async (sub: string) => {
+	let username: string;
+	try {
+		username = await findUsernameBySub(sub);
+	} catch (error) {
+		if (error instanceof AppError && error.statusCode === 404) return;
+		throw error;
+	}
+	try {
+		await getCognitoClient().send(
+			new AdminDeleteUserCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+				Username: username,
+			}),
+		);
+	} catch (error) {
+		if ((error as { name?: string }).name === 'UserNotFoundException') {
+			return;
+		}
+		mapCognitoError(error);
+	}
+};
+
 export const signInWithPassword = async (
 	email: string,
 	password: string,
@@ -310,9 +638,13 @@ export const signInWithPassword = async (
 		return {
 			status: 'new_password_required',
 			session: response.Session,
-			// Signing in with the email alias returns the canonical username
-			// here; the challenge response and its SECRET_HASH must use it.
-			username: response.ChallengeParameters?.USERNAME ?? email,
+			// Signing in with the email alias returns the canonical username in
+			// USER_ID_FOR_SRP (not an alias); the challenge response and its
+			// SECRET_HASH must use it.
+			username:
+				response.ChallengeParameters?.USER_ID_FOR_SRP ??
+				response.ChallengeParameters?.USERNAME ??
+				email,
 		};
 	}
 	const idToken = response.AuthenticationResult?.IdToken;
@@ -521,5 +853,6 @@ export const exchangeCodeForProfile = async (
 		sub: claims.sub,
 		email: claims.email.toLowerCase(),
 		name: claims.name?.trim() || claims.email.split('@')[0],
+		username: claims['cognito:username'],
 	};
 };

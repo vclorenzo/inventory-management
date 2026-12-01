@@ -6,6 +6,7 @@ import { buildSignupFormFields } from "@/constants/SignupForm";
 import { useLocalePath } from "@/hooks/useLocalePath";
 import {
   useConfirmSignUpMutation,
+  useResendSignUpMutation,
   useSignUpMutation,
 } from "@/state/internal/authApi";
 import { ReusableFieldConfig } from "@/types/components/ReactHookForm";
@@ -21,7 +22,9 @@ export default function SignupPage() {
   const [signUp, { isLoading: isSignUpLoading }] = useSignUpMutation();
   const [confirmSignUp, { isLoading: isConfirming }] =
     useConfirmSignUpMutation();
+  const [resendSignUp, { isLoading: isResending }] = useResendSignUpMutation();
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   // Cognito confirms by username; the email alias is inactive until then.
   const [pendingUsername, setPendingUsername] = useState<string | null>(null);
@@ -43,9 +46,12 @@ export default function SignupPage() {
 
   const onSubmit = async (values: SignUpFormValues) => {
     setError(null);
+    setInfo(null);
 
     try {
-      const response = await signUp(values).unwrap();
+      // The server does not accept a role; public sign-up is always "user".
+      const { name, email, password } = values;
+      const response = await signUp({ name, email, password }).unwrap();
       setPendingUsername(response.data.username);
       setPendingEmail(response.data.email);
     } catch (err: unknown) {
@@ -56,6 +62,7 @@ export default function SignupPage() {
   const onConfirm = async ({ code }: ConfirmFormValues) => {
     if (!pendingEmail || !pendingUsername) return;
     setError(null);
+    setInfo(null);
 
     try {
       await confirmSignUp({
@@ -69,6 +76,27 @@ export default function SignupPage() {
         getApiErrorMessage(
           err,
           "Could not confirm your email. Please try again.",
+        ),
+      );
+    }
+  };
+
+  const onResend = async () => {
+    if (!pendingEmail || !pendingUsername) return;
+    setError(null);
+    setInfo(null);
+
+    try {
+      await resendSignUp({
+        email: pendingEmail,
+        username: pendingUsername,
+      }).unwrap();
+      setInfo("A new confirmation code was sent.");
+    } catch (err: unknown) {
+      setError(
+        getApiErrorMessage(
+          err,
+          "Could not resend the confirmation code. Please try again.",
         ),
       );
     }
@@ -128,6 +156,11 @@ export default function SignupPage() {
                   {error}
                 </p>
               ) : null}
+              {info ? (
+                <p role="status" className="text-sm text-green-700">
+                  {info}
+                </p>
+              ) : null}
               <button
                 type="submit"
                 disabled={isConfirming}
@@ -138,6 +171,18 @@ export default function SignupPage() {
                 }`}
               >
                 Confirm
+              </button>
+              <button
+                type="button"
+                disabled={isResending || isConfirming}
+                onClick={() => void onResend()}
+                className={`text-sm text-left ${
+                  isResending || isConfirming
+                    ? "text-gray-400 cursor-not-allowed"
+                    : "text-blue-600 hover:underline"
+                }`}
+              >
+                {isResending ? "Sending a new code…" : "Resend confirmation code"}
               </button>
             </form>
           </>

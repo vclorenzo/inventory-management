@@ -3,9 +3,15 @@
 import ReactHookForm from '@/components/forms/ReactHookForm'
 import Header from '@/components/Header'
 import SectionCard from '@/components/SectionCard'
-import { buildChangePasswordFields } from '@/constants/ChangePasswordForm'
+import {
+	buildChangePasswordFields,
+	buildSetPasswordFields,
+} from '@/constants/ChangePasswordForm'
 import { useMe } from '@/hooks/useMe'
-import { useChangePasswordMutation } from '@/state/internal/authApi'
+import {
+	useChangePasswordMutation,
+	useSetInitialPasswordMutation,
+} from '@/state/internal/authApi'
 import { ReusableFieldConfig } from '@/types/components/ReactHookForm'
 import { ChangePasswordFormValues } from '@/types/pages/User'
 import { getPasswordRequirementStatus } from '@/utils/password'
@@ -35,8 +41,12 @@ function PasswordRequirementsChecklist({ password }: { password: string }) {
 const ChangePassword = () => {
 	const { me, isLoading: isMeLoading } = useMe()
 	const userId = me?.data.userId
+	// Google-created accounts have no password until they set one here.
+	const needsInitialPassword = me ? !me.data.hasPassword : false
 	const [changePassword, { isLoading: isChangeLoading }] =
 		useChangePasswordMutation()
+	const [setInitialPassword, { isLoading: isSetLoading }] =
+		useSetInitialPasswordMutation()
 	const [formError, setFormError] = useState<string | null>(null)
 	const [formSuccess, setFormSuccess] = useState<string | null>(null)
 
@@ -67,11 +77,18 @@ const ChangePassword = () => {
 			return
 		}
 		try {
-			await changePassword({
-				oldPassword: data.oldPassword,
-				newPassword: data.newPassword,
-			}).unwrap()
-			setFormSuccess('Your password has been updated.')
+			if (needsInitialPassword) {
+				await setInitialPassword({ newPassword: data.newPassword }).unwrap()
+				setFormSuccess(
+					'Your password has been set. You can now sign in with your email and password, or change it here at any time.',
+				)
+			} else {
+				await changePassword({
+					oldPassword: data.oldPassword,
+					newPassword: data.newPassword,
+				}).unwrap()
+				setFormSuccess('Your password has been updated.')
+			}
 			form.reset({
 				oldPassword: '',
 				newPassword: '',
@@ -86,16 +103,30 @@ const ChangePassword = () => {
 	}
 
 	const fields: ReusableFieldConfig<ChangePasswordFormValues>[] = useMemo(
-		() => buildChangePasswordFields({ getValues }),
-		[getValues],
+		() =>
+			needsInitialPassword
+				? buildSetPasswordFields({ getValues })
+				: buildChangePasswordFields({ getValues }),
+		[getValues, needsInitialPassword],
 	)
 
-	const isSubmitting = isChangeLoading || isMeLoading
+	const isSubmitting = isChangeLoading || isSetLoading || isMeLoading
+
+	// Avoid flashing the old-password form before we know the account state.
+	if (isMeLoading || !me) {
+		return (
+			<div className="flex w-full flex-col items-center">
+				<div className="flex w-full max-w-2xl flex-col gap-4">
+					<Header name="Password" />
+				</div>
+			</div>
+		)
+	}
 
 	return (
 		<div className="flex w-full flex-col items-center">
 			<div className="flex w-full max-w-2xl flex-col gap-4">
-				<Header name="Change Password" />
+				<Header name={needsInitialPassword ? 'Set Password' : 'Change Password'} />
 				<form
 					className="flex w-full flex-col gap-4"
 					onSubmit={form.handleSubmit(onSubmit)}

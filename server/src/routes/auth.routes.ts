@@ -7,6 +7,8 @@ import {
 	googleStart,
 	me,
 	newPassword,
+	resendSignup,
+	setInitialPassword,
 	signin,
 	signout,
 	signup,
@@ -19,46 +21,87 @@ import {
 	confirmSignupSchema,
 	forgotPasswordSchema,
 	newPasswordSchema,
+	resendSignupSchema,
+	setInitialPasswordSchema,
 	signinSchema,
 	signupSchema,
 } from '#validations/auth.validations.ts';
-import express from 'express';
-import rateLimit from 'express-rate-limit';
+import express, { type Request } from 'express';
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 
 const router = express.Router();
 
-// Shared bucket for the endpoints that accept a password or a one-time code.
-const credentialLimiter = rateLimit({
-	windowMs: 15 * 60 * 1000,
-	limit: 50,
-	standardHeaders: 'draft-8',
-	legacyHeaders: false,
-	message: { message: 'Too many attempts, please try again later' },
-});
+// Each limiter instance keeps its own counter, so one flow (for example
+// sign-in) can never use up another flow's (for example password recovery's)
+// allowance.
+const createLimiter = (
+	limit: number,
+	keyGenerator?: (req: Request) => string,
+) =>
+	rateLimit({
+		windowMs: 15 * 60 * 1000,
+		limit,
+		standardHeaders: 'draft-8',
+		legacyHeaders: false,
+		message: { message: 'Too many attempts, please try again later' },
+		// Per-account caps only count failures, so normal use is unaffected.
+		...(keyGenerator ? { keyGenerator, skipSuccessfulRequests: true } : {}),
+	});
 
-router.post('/sign-up', credentialLimiter, validate(signupSchema), signup);
+// Per client IP and submitted email: a tighter cap on guessing one account's
+// password or code without letting other clients lock that account out.
+const ipAndEmailKey = (req: Request) => {
+	const email = (req.body as { email?: unknown } | undefined)?.email;
+	const normalized =
+		typeof email === 'string' ? email.trim().toLowerCase().slice(0, 255) : '';
+	return `${ipKeyGenerator(req.ip ?? '')}|${normalized}`;
+};
+
+const signupLimiter = createLimiter(50);
+const signInLimiter = createLimiter(50);
+const signInAccountLimiter = createLimiter(10, ipAndEmailKey);
+const newPasswordLimiter = createLimiter(50);
+const forgotPasswordLimiter = createLimiter(20);
+const confirmForgotPasswordLimiter = createLimiter(50);
+const confirmForgotPasswordAccountLimiter = createLimiter(10, ipAndEmailKey);
+const setInitialPasswordLimiter = createLimiter(50);
+
+router.post('/sign-up', signupLimiter, validate(signupSchema), signup);
 router.post(
 	'/confirm',
-	credentialLimiter,
+	signupLimiter,
 	validate(confirmSignupSchema),
 	confirmSignup,
 );
-router.post('/sign-in', credentialLimiter, validate(signinSchema), signin);
+router.post(
+	'/resend-confirmation',
+	signupLimiter,
+	validate(resendSignupSchema),
+	resendSignup,
+);
+router.post(
+	'/sign-in',
+	signInLimiter,
+	signInAccountLimiter,
+	validate(signinSchema),
+	signin,
+);
 router.post(
 	'/new-password',
-	credentialLimiter,
+	newPasswordLimiter,
 	validate(newPasswordSchema),
 	newPassword,
 );
 router.post(
 	'/forgot-password',
-	credentialLimiter,
+	forgotPasswordLimiter,
 	validate(forgotPasswordSchema),
 	forgotPassword,
 );
 router.post(
 	'/confirm-forgot-password',
-	credentialLimiter,
+	confirmForgotPasswordLimiter,
+	confirmForgotPasswordAccountLimiter,
 	validate(confirmForgotPasswordSchema),
 	confirmForgotPassword,
 );
@@ -69,6 +112,13 @@ router.put(
 	authenticateToken,
 	validate(changePasswordSchema),
 	changePassword,
+);
+router.post(
+	'/set-initial-password',
+	authenticateToken,
+	setInitialPasswordLimiter,
+	validate(setInitialPasswordSchema),
+	setInitialPassword,
 );
 router.get('/google', googleStart);
 router.get('/google/callback', googleCallback);

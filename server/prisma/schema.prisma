@@ -18,6 +18,8 @@ model Users {
   name   String
   email  String @unique
   cognitoSub String? @unique
+  /// Null until the user has set a Cognito password (Google-created accounts).
+  passwordSetAt DateTime?
   password String
   role  String
   created_at DateTime @default(now())

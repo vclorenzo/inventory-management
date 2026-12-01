@@ -50,6 +50,22 @@ const setRandomPermanentPassword = (username: string) =>
 const subOf = (attributes?: AttributeType[]) =>
 	attributes?.find((attribute) => attribute.Name === 'sub')?.Value;
 
+/**
+ * Writes cognitoSub only when the row is still unlinked or already points at
+ * this subject. Sign-in can link a different subject while import runs; that
+ * must not be overwritten. Returns false when another subject won the race.
+ */
+const linkCognitoSub = async (userId: string, sub: string) => {
+	const result = await prisma.users.updateMany({
+		where: {
+			userId,
+			OR: [{ cognitoSub: null }, { cognitoSub: sub }],
+		},
+		data: { cognitoSub: sub },
+	});
+	return result.count > 0;
+};
+
 const findCognitoUser = async (email: string) => {
 	try {
 		return await client.send(
@@ -75,10 +91,12 @@ async function main() {
 		total: users.length,
 		alreadyLinked: 0,
 		linkedExisting: 0,
+		wouldLinkExisting: 0,
 		resumedSetup: 0,
 		federatedKept: 0,
 		created: 0,
 		wouldCreate: 0,
+		needsIdentityMigration: 0,
 		failed: 0,
 	};
 
@@ -129,12 +147,17 @@ async function main() {
 					);
 				}
 
+				if (dryRun) {
+					counts.wouldLinkExisting += 1;
+					console.log(`would link existing Cognito user: ${user.email}`);
+					continue;
+				}
+
 				const sub = subOf(existing.UserAttributes);
-				if (sub && !dryRun) {
-					await prisma.users.update({
-						where: { userId: user.userId },
-						data: { cognitoSub: sub },
-					});
+				if (sub && !(await linkCognitoSub(user.userId, sub))) {
+					throw new Error(
+						'already linked to a different Cognito subject',
+					);
 				}
 				counts.linkedExisting += 1;
 				console.log(`linked existing Cognito user: ${user.email}`);
@@ -148,27 +171,66 @@ async function main() {
 			}
 
 			// Username is the Prisma userId; email is the alias for sign-in.
-			const created = await client.send(
-				new AdminCreateUserCommand({
-					UserPoolId: config.userPoolId,
-					Username: user.userId,
-					MessageAction: 'SUPPRESS',
-					UserAttributes: [
-						{ Name: 'email', Value: user.email },
-						{ Name: 'email_verified', Value: 'true' },
-						{ Name: 'name', Value: user.name },
-					],
-				}),
-			);
+			// Password is assigned before linking cognitoSub so a failed
+			// password step never marks the row imported, and a retry can
+			// resume the retained FORCE_CHANGE_PASSWORD user by userId.
+			let created;
+			try {
+				created = await client.send(
+					new AdminCreateUserCommand({
+						UserPoolId: config.userPoolId,
+						Username: user.userId,
+						MessageAction: 'SUPPRESS',
+						UserAttributes: [
+							{ Name: 'email', Value: user.email },
+							{ Name: 'email_verified', Value: 'true' },
+							{ Name: 'name', Value: user.name },
+						],
+					}),
+				);
+			} catch (error) {
+				const name = (error as { name?: string }).name;
+				// Another user already owns this verified email alias. Rerunning
+				// cannot resolve it and alias transfer is deliberately not
+				// enabled, so this row needs an explicit identity migration.
+				if (name === 'AliasExistsException') {
+					counts.needsIdentityMigration += 1;
+					console.error(
+						`needs identity migration (email alias already in use): ${user.email}`,
+					);
+					continue;
+				}
+				// Prior create kept the userId account but password assignment
+				// failed; finish password then link without creating again.
+				if (name === 'UsernameExistsException') {
+					const retained = await findCognitoUser(user.userId);
+					if (retained?.UserStatus !== 'FORCE_CHANGE_PASSWORD') {
+						throw error;
+					}
+					await setRandomPermanentPassword(user.userId);
+					const sub = subOf(retained.UserAttributes);
+					if (sub && !(await linkCognitoSub(user.userId, sub))) {
+						throw new Error(
+							'already linked to a different Cognito subject',
+						);
+					}
+					counts.resumedSetup += 1;
+					counts.created += 1;
+					console.log(
+						`resumed password setup and created Cognito user: ${user.email}`,
+					);
+					continue;
+				}
+				throw error;
+			}
 
 			await setRandomPermanentPassword(user.userId);
 
 			const sub = subOf(created.User?.Attributes);
-			if (sub) {
-				await prisma.users.update({
-					where: { userId: user.userId },
-					data: { cognitoSub: sub },
-				});
+			if (sub && !(await linkCognitoSub(user.userId, sub))) {
+				throw new Error(
+					'already linked to a different Cognito subject',
+				);
 			}
 			counts.created += 1;
 			console.log(`created Cognito user: ${user.email}`);
@@ -181,7 +243,8 @@ async function main() {
 	console.log(dryRun ? 'DRY RUN summary:' : 'Import summary:', counts);
 
 	// Report every row first, then signal partial failure to the caller (CI).
-	if (counts.failed > 0) {
+	// Unresolved alias conflicts also fail the run: they are not imported.
+	if (counts.failed > 0 || counts.needsIdentityMigration > 0) {
 		process.exitCode = 1;
 	}
 }

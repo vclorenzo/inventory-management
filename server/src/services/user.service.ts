@@ -1,5 +1,6 @@
 import logger from "#config/logger.ts";
 import { AppError } from "#error/AppError.ts";
+import * as cognitoService from "#services/cognito.service.ts";
 import { PrismaClient, Users } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -46,6 +47,24 @@ export const getUserById = async (id: string) => {
   }
 };
 
+/** The signed-in user's own record, plus whether a password has been set. */
+export const getCurrentUser = async (id: string) => {
+  const user = await prisma.users.findUnique({
+    where: { userId: id },
+    select: {
+      userId: true,
+      name: true,
+      email: true,
+      role: true,
+      created_at: true,
+      passwordSetAt: true,
+    },
+  });
+  if (!user) return null;
+  const { passwordSetAt, ...publicFields } = user;
+  return { ...publicFields, hasPassword: Boolean(passwordSetAt) };
+};
+
 export const updateUser = async (id: string, data: Partial<Users>) => {
   const existingUser = await getUserById(id);
   if (!existingUser) {
@@ -59,10 +78,21 @@ export const updateUser = async (id: string, data: Partial<Users>) => {
   return updatedUser;
 };
 
+/**
+ * Full account deletion: Cognito sign-in is removed first so a later sign-in
+ * cannot recreate the row, then the local user is deleted. If Cognito was
+ * already removed by a prior partial attempt, local deletion still proceeds.
+ */
 export const deleteUser = async (id: string) => {
-  const existingUser = await getUserById(id);
+  const existingUser = await prisma.users.findUnique({
+    where: { userId: id },
+    select: { userId: true, email: true, cognitoSub: true },
+  });
   if (!existingUser) {
     throw new AppError("User not found");
+  }
+  if (existingUser.cognitoSub) {
+    await cognitoService.deleteUserBySub(existingUser.cognitoSub);
   }
   const deletedUser = await prisma.users.delete({
     where: { userId: id },
