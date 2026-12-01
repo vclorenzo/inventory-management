@@ -7,6 +7,8 @@ import {
   MeResponse,
   MessageResponse,
   NewPasswordRequest,
+  ResendSignUpRequest,
+  SetInitialPasswordRequest,
   SignInRequest,
   SignInResponse,
   SignUpRequest,
@@ -26,6 +28,13 @@ export const authApi = api.injectEndpoints({
     confirmSignUp: builder.mutation<MessageResponse, ConfirmSignUpRequest>({
       query: (body) => ({
         url: "/auth/confirm",
+        method: "POST",
+        body,
+      }),
+    }),
+    resendSignUp: builder.mutation<MessageResponse, ResendSignUpRequest>({
+      query: (body) => ({
+        url: "/auth/resend-confirmation",
         method: "POST",
         body,
       }),
@@ -84,6 +93,18 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+    setInitialPassword: builder.mutation<
+      ChangePasswordResponse,
+      SetInitialPasswordRequest
+    >({
+      query: (body) => ({
+        url: "/auth/set-initial-password",
+        method: "POST",
+        body,
+      }),
+      // Refetch `me` so the page switches to the change-password form.
+      invalidatesTags: ["Auth"],
+    }),
   }),
 });
 
@@ -91,10 +112,12 @@ export const {
   useMeQuery,
   useSignUpMutation,
   useConfirmSignUpMutation,
+  useResendSignUpMutation,
   useSignInMutation,
   useNewPasswordMutation,
   useForgotPasswordMutation,
   useConfirmForgotPasswordMutation,
   useSignOutMutation,
   useChangePasswordMutation,
+  useSetInitialPasswordMutation,
 } = authApi;

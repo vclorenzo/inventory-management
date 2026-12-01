@@ -7,6 +7,27 @@ type Args = {
 	getValues: UseFormGetValues<ChangePasswordFormValues>
 }
 
+/** New and confirm only, for accounts that have no password yet. */
+export function buildSetPasswordFields({
+	getValues,
+}: Args): ReusableFieldConfig<ChangePasswordFormValues>[] {
+	return buildChangePasswordFields({ getValues })
+		.filter((field) => field.name !== 'oldPassword')
+		.map((field) => {
+			if (field.name !== 'newPassword') return field
+			// There is no old password to compare against.
+			return {
+				...field,
+				rules: {
+					...field.rules,
+					validate: {
+						strength: (value: string) => validatePasswordStrength(value),
+					},
+				},
+			}
+		})
+}
+
 export function buildChangePasswordFields({
 	getValues,
 }: Args): ReusableFieldConfig<ChangePasswordFormValues>[] {

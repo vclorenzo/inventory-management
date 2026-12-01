@@ -3,6 +3,7 @@ import logger from "#config/logger.ts";
 import { sendWelcomeEmail } from "#services/email.service.ts";
 import * as authService from "#src/services/auth.service.ts";
 import * as cognitoService from "#services/cognito.service.ts";
+import { isFederatedUsername } from "#services/cognito.service.ts";
 import * as userService from "#services/user.service.ts";
 import { cookies } from "#utils/cookies.ts";
 import { NextFunction, Request, Response } from "express";
@@ -13,6 +14,10 @@ const CHALLENGE_MAX_AGE_MS = 3 * 60 * 1000;
 
 const OAUTH_COOKIE = "oauth_state";
 const OAUTH_COOKIE_MAX_AGE_MS = 10 * 60 * 1000;
+
+// Caps restarts of one sign-in (link race or legacy migration) so the
+// callback can never loop. The count is stored with the OAuth state.
+const MAX_RETRIES = 2;
 
 // Lax (not strict) so the cookie survives the cross-site redirect back from
 // Cognito.
@@ -37,6 +42,11 @@ const respondWithSession = (
     token: string;
   },
 ) => {
+  // Drop any pending NEW_PASSWORD_REQUIRED challenge. Cognito does not
+  // invalidate that Session when another account signs in here, and a stale
+  // submit would both change the challenged account's password and replace
+  // this session's token cookie.
+  cookies.clear(res, CHALLENGE_COOKIE);
   cookies.set(res, "token", session.token);
   sendWelcomeIfNew(session.isNew, session.user.email, session.user.name);
   return res.status(200).json({
@@ -94,6 +104,25 @@ export const confirmSignup = async (
     sendWelcomeIfNew(isNew, user.email, user.name);
     return res.status(200).json({
       message: "Email confirmed. You can sign in now.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resendSignup = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { email, username } = req.body as {
+      email: string;
+      username: string;
+    };
+    await authService.resendRegistrationCode({ email, username });
+    return res.status(200).json({
+      message: "A new confirmation code was sent if the account is pending.",
     });
   } catch (error) {
     next(error);
@@ -204,23 +233,37 @@ export const confirmForgotPassword = async (
   }
 };
 
+// The retry count lives in the state cookie so it shares that cookie's
+// lifetime and a fresh sign-in (`googleStart`) always begins at zero.
+const redirectToGoogle = (res: Response, retries = 0) => {
+  const { url, state, verifier } = cognitoService.buildGoogleAuthorizeUrl();
+  res.cookie(
+    OAUTH_COOKIE,
+    JSON.stringify({ state, verifier, retries }),
+    oauthCookieOptions(),
+  );
+  return res.redirect(url);
+};
+
 export const googleStart = (
   _req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   try {
-    const { url, state, verifier } = cognitoService.buildGoogleAuthorizeUrl();
-    res.cookie(
-      OAUTH_COOKIE,
-      JSON.stringify({ state, verifier }),
-      oauthCookieOptions(),
-    );
-    return res.redirect(url);
+    return redirectToGoogle(res);
   } catch (error) {
     next(error);
   }
 };
+
+/**
+ * Cognito can fail the first sign-in that links a Google identity with
+ * "Already found an entry for username Google_...". An immediate retry
+ * succeeds because the link already exists.
+ */
+const isLinkRaceError = (description?: string) =>
+  Boolean(description?.toLowerCase().includes("already found an entry"));
 
 export const googleCallback = async (req: Request, res: Response) => {
   let clientUrl: string;
@@ -234,13 +277,41 @@ export const googleCallback = async (req: Request, res: Response) => {
   const fail = () => res.redirect(`${clientUrl}/login?error=google_failed`);
 
   try {
-    const { code, state, error } = req.query as Record<string, string>;
+    const { code, state, error, error_description } = req.query as Record<
+      string,
+      string
+    >;
     const raw = req.cookies?.[OAUTH_COOKIE] as string | undefined;
+
+    const saved = raw
+      ? (JSON.parse(raw) as {
+          state?: string;
+          verifier?: string;
+          retries?: number;
+        })
+      : null;
+    const savedRetries = saved?.retries;
+    const retries =
+      typeof savedRetries === "number" &&
+      Number.isInteger(savedRetries) &&
+      savedRetries > 0
+        ? savedRetries
+        : 0;
+
+    // Link-race retry only when the callback state matches the pending
+    // OAuth cookie. If Cognito omits state, require a fresh sign-in.
+    if (error && isLinkRaceError(error_description) && retries < MAX_RETRIES) {
+      if (!saved?.state || !state || saved.state !== state) {
+        res.clearCookie(OAUTH_COOKIE, oauthCookieOptions());
+        return fail();
+      }
+      res.clearCookie(OAUTH_COOKIE, oauthCookieOptions());
+      return redirectToGoogle(res, retries + 1);
+    }
+
     res.clearCookie(OAUTH_COOKIE, oauthCookieOptions());
+    if (error || !code || !state || !saved) return fail();
 
-    if (error || !code || !state || !raw) return fail();
-
-    const saved = JSON.parse(raw) as { state?: string; verifier?: string };
     if (!saved.verifier || saved.state !== state) return fail();
 
     const profile = await cognitoService.exchangeCodeForProfile(
@@ -249,12 +320,37 @@ export const googleCallback = async (req: Request, res: Response) => {
     );
     const name = validator.escape(validator.trim(profile.name));
 
+    // A `Google_<sub>` profile means this identity is not linked to a native
+    // user yet (a sign-in from before linking existed). Remove it and sign in
+    // again so the Pre sign-up Lambda links it. Restarts are capped.
+    if (isFederatedUsername(profile.username)) {
+      // Without the Lambda the identity could never be linked again, so
+      // keep the legacy sign-in instead of deleting the profile.
+      const canLink =
+        retries < MAX_RETRIES &&
+        Boolean(profile.username) &&
+        (await cognitoService.isPreSignUpTriggerConfigured());
+      if (canLink && profile.username) {
+        await authService.prepareLegacyGoogleMigration({
+          sub: profile.sub,
+          username: profile.username,
+          email: profile.email,
+        });
+        return redirectToGoogle(res, retries + 1);
+      }
+      logger.warn(
+        "Google profile is not linked and cannot be migrated yet; signing in with the legacy profile",
+      );
+    }
     const session = await authService.syncCognitoUser({
       sub: profile.sub,
       email: profile.email,
       name,
     });
 
+    // Same reason as respondWithSession: Google sign-in must not leave a
+    // prior password challenge cookie usable against another account.
+    cookies.clear(res, CHALLENGE_COOKIE);
     cookies.set(res, "token", session.token);
     sendWelcomeIfNew(session.isNew, session.user.email, session.user.name);
     return res.redirect(`${clientUrl}/dashboard`);
@@ -290,13 +386,34 @@ export const me = async (req: Request, res: Response, next: NextFunction) => {
       });
     }
 
-    const user = await userService.getUserById(id);
+    const user = await userService.getCurrentUser(id);
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
 
     return res.status(200).json({ data: user });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const setInitialPassword = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = (req.user as { id?: string })?.id;
+    if (!userId) {
+      return res.status(401).json({
+        error: "Authentication required",
+        message: "Invalid session",
+      });
+    }
+    const { newPassword } = req.body as { newPassword: string };
+    await authService.setInitialPassword({ userId, newPassword });
+    return res.status(200).json({ message: "Password set successfully" });
   } catch (error) {
     next(error);
   }

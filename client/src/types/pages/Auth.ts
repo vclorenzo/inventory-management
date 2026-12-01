@@ -2,7 +2,6 @@ export type SignUpRequest = {
 	name: string;
 	email: string;
 	password: string;
-	role: string;
 };
 
 export type SignUpResponse = {
@@ -18,6 +17,11 @@ export type ConfirmSignUpRequest = {
 	email: string;
 	username: string;
 	code: string;
+};
+
+export type ResendSignUpRequest = {
+	email: string;
+	username: string;
 };
 
 export type SignInRequest = {
@@ -66,7 +70,13 @@ export type MeResponse = {
 		email: string;
 		role: string;
 		created_at?: string;
+		/** False until a Google-created account sets its first password. */
+		hasPassword: boolean;
 	};
+};
+
+export type SetInitialPasswordRequest = {
+	newPassword: string;
 };
 
 export type ChangePasswordRequest = {
