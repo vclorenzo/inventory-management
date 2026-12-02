@@ -9,8 +9,10 @@ created when missing) with `AdminLinkProviderForUser`.
    upload `index.mjs`. The AWS SDK v3 is included in the runtime.
 2. Give the function's execution role this policy, scoped to the user pool ARN:
    - `cognito-idp:AdminGetUser`
+   - `cognito-idp:ListUsers`
    - `cognito-idp:AdminCreateUser`
    - `cognito-idp:AdminSetUserPassword`
+   - `cognito-idp:AdminUpdateUserAttributes`
    - `cognito-idp:AdminLinkProviderForUser`
 3. In the user pool, open **Extensions > Lambda triggers**, add a
    **Pre sign-up** trigger and select this function.

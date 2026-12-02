@@ -229,6 +229,72 @@ export const prepareLegacyGoogleMigration = async ({
   logger.info(`Legacy Google profile migrated for ${email}`);
 };
 
+/**
+ * Handles an unlinked `Google_*` Cognito profile during OAuth callback.
+ *
+ * - If a native password user already owns the email: delete the federated
+ *   profile, AdminLinkProviderForUser onto that native user, then the caller
+ *   should restart Google sign-in (works even when Pre sign-up is not attached).
+ * - Else if Pre sign-up is configured: delete the federated profile and let
+ *   the Lambda create/link a native user on the next sign-in.
+ * - Else: keep the legacy federated sign-in (caller continues with this profile).
+ */
+export const resolveUnlinkedGoogleSignIn = async ({
+  federatedSub,
+  federatedUsername,
+  email,
+}: {
+  federatedSub: string;
+  federatedUsername: string;
+  email: string;
+}): Promise<"retry" | "legacy"> => {
+  if (!cognitoService.isFederatedUsername(federatedUsername)) {
+    return "legacy";
+  }
+
+  const googleSubject = federatedUsername.slice(
+    federatedUsername.indexOf("_") + 1,
+  );
+  if (!googleSubject) return "legacy";
+
+  const nativeUsername =
+    await cognitoService.findNativeUsernameByEmail(email);
+
+  if (nativeUsername) {
+    // Clear the federated subject and delete the Google profile before
+    // verifying the native email. The federated user holds the verified
+    // alias; AdminUpdateUserAttributes would transfer or conflict with it,
+    // and AdminLinkProviderForUser also requires the profile gone. If link
+    // fails after delete, the next Google sign-in recreates the federated
+    // profile (and its alias) so this flow can retry.
+    await prisma.users.updateMany({
+      where: { cognitoSub: federatedSub },
+      data: { cognitoSub: null },
+    });
+    await cognitoService.deleteFederatedUser(federatedUsername);
+    await cognitoService.ensureEmailVerified(nativeUsername);
+    await cognitoService.linkGoogleIdentity(nativeUsername, googleSubject);
+    logger.info(
+      `Linked Google identity to existing native user for ${email}`,
+    );
+    return "retry";
+  }
+
+  if (await cognitoService.isPreSignUpTriggerConfigured()) {
+    await prepareLegacyGoogleMigration({
+      sub: federatedSub,
+      username: federatedUsername,
+      email,
+    });
+    return "retry";
+  }
+
+  logger.warn(
+    "Google profile is not linked and cannot be migrated yet; signing in with the legacy profile",
+  );
+  return "legacy";
+};
+
 /** Starts email/password sign-up. The Prisma row is created on confirmation. */
 export const registerUser = async ({
   name,
@@ -349,13 +415,15 @@ export const confirmPasswordReset = async (input: {
   code: string;
   password: string;
 }) => {
-  await cognitoService.confirmPasswordReset(input);
+  // Same native username resolution as the ForgotPassword request so the
+  // confirmation (and subject lookup) do not hit a Google alias instead.
+  const username = await cognitoService.confirmPasswordReset(input);
 
   // Cognito already has the password. Stamp passwordSetAt for that subject so
   // /me and set-initial-password do not treat it as unset.
   let sub: string;
   try {
-    const profile = await cognitoService.getCognitoUser(input.email);
+    const profile = await cognitoService.getCognitoUser(username);
     if (profile.email.toLowerCase() !== input.email.toLowerCase()) {
       throw new AppError("Invalid password reset request", 400);
     }
