@@ -4,6 +4,7 @@ import {
 	AdminCreateUserCommand,
 	AdminDeleteUserCommand,
 	AdminLinkProviderForUserCommand,
+	AdminUpdateUserAttributesCommand,
 	DescribeUserPoolCommand,
 	AdminGetUserCommand,
 	AdminSetUserPasswordCommand,
@@ -472,8 +473,14 @@ export const createNativeUser = async ({
 	return completePassword(username, sub);
 };
 
-/** True when this Cognito user has a linked Google identity. */
-export const hasLinkedGoogleIdentity = async (username: string) => {
+/**
+ * True when this Cognito user has a linked Google identity. When `googleSub`
+ * is set, requires that specific Google subject rather than any Google link.
+ */
+export const hasLinkedGoogleIdentity = async (
+	username: string,
+	googleSub?: string,
+) => {
 	const response = await run(
 		getCognitoClient().send(
 			new AdminGetUserCommand({
@@ -487,8 +494,15 @@ export const hasLinkedGoogleIdentity = async (username: string) => {
 	)?.Value;
 	if (!raw) return false;
 	try {
-		const identities = JSON.parse(raw) as Array<{ providerName?: string }>;
-		return identities.some((item) => item.providerName === 'Google');
+		const identities = JSON.parse(raw) as Array<{
+			providerName?: string;
+			userId?: string;
+		}>;
+		return identities.some(
+			(item) =>
+				item.providerName === 'Google' &&
+				(googleSub === undefined || item.userId === googleSub),
+		);
 	} catch {
 		return false;
 	}
@@ -504,8 +518,8 @@ export const linkGoogleIdentity = async (
 	nativeUsername: string,
 	googleSub: string,
 ) => {
-	await run(
-		getCognitoClient().send(
+	try {
+		await getCognitoClient().send(
 			new AdminLinkProviderForUserCommand({
 				UserPoolId: getCognitoConfig().userPoolId,
 				DestinationUser: {
@@ -518,8 +532,27 @@ export const linkGoogleIdentity = async (
 					ProviderAttributeValue: googleSub,
 				},
 			}),
-		),
-	);
+		);
+	} catch (error) {
+		const name = (error as { name?: string })?.name;
+		const message = (error as { message?: string })?.message ?? '';
+		// Conflict covers both "already linked to this destination" (retry /
+		// Pre sign-up) and "already linked to a different user". Only the
+		// former is success; Cognito does not distinguish in the exception.
+		if (
+			name === 'ResourceConflictException' ||
+			/already.*(linked|exists|associated)/i.test(message)
+		) {
+			if (await hasLinkedGoogleIdentity(nativeUsername, googleSub)) {
+				return;
+			}
+			throw new AppError(
+				'This Google account is already linked to a different user',
+				409,
+			);
+		}
+		mapCognitoError(error);
+	}
 };
 
 /**
@@ -686,18 +719,87 @@ export const respondToNewPassword = async ({
 	return idToken;
 };
 
+/** Marks email verified on a native user (admin). No-op when already verified. */
+export const ensureEmailVerified = async (username: string) => {
+	if (isFederatedUsername(username)) return;
+	const user = await readAdminUser(username);
+	if (!user) return;
+	const emailVerified =
+		user.UserAttributes?.find((item) => item.Name === 'email_verified')
+			?.Value === 'true';
+	if (emailVerified) return;
+	await run(
+		getCognitoClient().send(
+			new AdminUpdateUserAttributesCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+				Username: username,
+				UserAttributes: [{ Name: 'email_verified', Value: 'true' }],
+			}),
+		),
+	);
+};
+
+/**
+ * Makes a native Cognito user eligible for ForgotPassword: permanent password
+ * when stuck in FORCE_CHANGE_PASSWORD, and a verified email (required delivery
+ * attribute). Migrated/admin-created accounts often miss one of these; Cognito
+ * then returns InvalidParameterException which the public endpoint swallows.
+ *
+ * Invariant: marking email_verified here is safe only because eligible
+ * natives cannot self-assign an unverified address through this app.
+ * Sign-up stays UNCONFIRMED (excluded from native reset heal) until the
+ * confirmation code proves ownership; createNativeUser and cognito-import
+ * set or restore verified email from admin/import provenance; profile
+ * updates do not change Cognito email. Without that provenance, do not
+ * verify before ConfirmForgotPassword succeeds.
+ */
+const prepareNativeUserForPasswordReset = async (username: string) => {
+	if (isFederatedUsername(username)) return;
+
+	const user = await readAdminUser(username);
+	if (!user) return;
+
+	if (user.UserStatus === 'FORCE_CHANGE_PASSWORD') {
+		await setPermanentPassword(
+			username,
+			`${randomBytes(24).toString('base64url')}Aa1!`,
+		);
+	}
+
+	await ensureEmailVerified(username);
+};
+
 /**
  * Starts a reset. Always resolves for unknown or unconfirmed accounts so the
  * endpoint cannot be used to discover which emails are registered.
+ *
+ * Prefer the native username when one owns the email: a coexisting Google
+ * EXTERNAL_PROVIDER profile can win email-alias lookup and silently block
+ * ForgotPassword. Also heal common migration gaps (unverified email /
+ * FORCE_CHANGE_PASSWORD) before asking Cognito to send the code.
  */
 export const requestPasswordReset = async (email: string) => {
 	const config = getCognitoConfig();
+	let username = email;
+	try {
+		const native = await findNativeUsernameByEmail(email);
+		if (native) {
+			username = native;
+			await prepareNativeUserForPasswordReset(native);
+		}
+	} catch (error) {
+		logger.info(
+			'Password reset native lookup/heal skipped',
+			error instanceof Error ? error.message : error,
+		);
+	}
+
 	try {
 		await getCognitoClient().send(
 			new ForgotPasswordCommand({
 				ClientId: config.clientId,
-				Username: email,
-				SecretHash: secretHash(email),
+				Username: username,
+				SecretHash: secretHash(username),
 			}),
 		);
 	} catch (error) {
@@ -714,6 +816,14 @@ export const requestPasswordReset = async (email: string) => {
 	}
 };
 
+/**
+ * Confirms a reset with the same username ForgotPassword used. Prefer the
+ * native username when one owns the email so the code and SECRET_HASH match
+ * the request, and so a coexisting Google EXTERNAL_PROVIDER alias does not
+ * receive the confirmation.
+ *
+ * Returns the Cognito username that was confirmed (native id or email).
+ */
 export const confirmPasswordReset = async ({
 	email,
 	code,
@@ -724,17 +834,29 @@ export const confirmPasswordReset = async ({
 	password: string;
 }) => {
 	const config = getCognitoConfig();
+	let username = email;
+	try {
+		const native = await findNativeUsernameByEmail(email);
+		if (native) username = native;
+	} catch (error) {
+		logger.info(
+			'Password reset confirm native lookup skipped',
+			error instanceof Error ? error.message : error,
+		);
+	}
+
 	await run(
 		getCognitoClient().send(
 			new ConfirmForgotPasswordCommand({
 				ClientId: config.clientId,
-				Username: email,
+				Username: username,
 				ConfirmationCode: code,
 				Password: password,
-				SecretHash: secretHash(email),
+				SecretHash: secretHash(username),
 			}),
 		),
 	);
+	return username;
 };
 
 /**

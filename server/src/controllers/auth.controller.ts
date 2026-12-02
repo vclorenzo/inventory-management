@@ -321,26 +321,22 @@ export const googleCallback = async (req: Request, res: Response) => {
     const name = validator.escape(validator.trim(profile.name));
 
     // A `Google_<sub>` profile means this identity is not linked to a native
-    // user yet (a sign-in from before linking existed). Remove it and sign in
-    // again so the Pre sign-up Lambda links it. Restarts are capped.
-    if (isFederatedUsername(profile.username)) {
-      // Without the Lambda the identity could never be linked again, so
-      // keep the legacy sign-in instead of deleting the profile.
-      const canLink =
-        retries < MAX_RETRIES &&
-        Boolean(profile.username) &&
-        (await cognitoService.isPreSignUpTriggerConfigured());
-      if (canLink && profile.username) {
-        await authService.prepareLegacyGoogleMigration({
-          sub: profile.sub,
-          username: profile.username,
-          email: profile.email,
-        });
+    // user yet. Prefer linking onto an existing email/password Cognito user
+    // (works without Pre sign-up); otherwise delete and let Pre sign-up
+    // recreate+link. Restarts are capped.
+    if (
+      isFederatedUsername(profile.username) &&
+      profile.username &&
+      retries < MAX_RETRIES
+    ) {
+      const outcome = await authService.resolveUnlinkedGoogleSignIn({
+        federatedSub: profile.sub,
+        federatedUsername: profile.username,
+        email: profile.email,
+      });
+      if (outcome === "retry") {
         return redirectToGoogle(res, retries + 1);
       }
-      logger.warn(
-        "Google profile is not linked and cannot be migrated yet; signing in with the legacy profile",
-      );
     }
     const session = await authService.syncCognitoUser({
       sub: profile.sub,

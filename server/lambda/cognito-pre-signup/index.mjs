@@ -15,7 +15,9 @@ import {
 	AdminGetUserCommand,
 	AdminLinkProviderForUserCommand,
 	AdminSetUserPasswordCommand,
+	AdminUpdateUserAttributesCommand,
 	CognitoIdentityProviderClient,
+	ListUsersCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 
 const client = new CognitoIdentityProviderClient({});
@@ -26,33 +28,84 @@ const randomPassword = () => `Aa1!${randomBytes(24).toString('base64url')}`;
 const attr = (attributes, name) =>
 	attributes?.find((item) => item.Name === name)?.Value;
 
+const isFederatedUsername = (username) =>
+	Boolean(username && /^google_/i.test(username));
+
 /**
- * Resolves the confirmed native user that owns this verified email alias.
- * AdminGetUser looks up by username or alias; a ListUsers miss cannot prove
- * the alias is free.
+ * Migrated natives sometimes have email_verified=false, which blocks
+ * ForgotPassword and makes AdminGetUser alias lookup prefer a later Google
+ * profile. Google already proved inbox ownership in this trigger.
+ */
+const ensureEmailVerified = async (userPoolId, username, attributes) => {
+	if (attr(attributes, 'email_verified') === 'true') return;
+	await client.send(
+		new AdminUpdateUserAttributesCommand({
+			UserPoolId: userPoolId,
+			Username: username,
+			UserAttributes: [{ Name: 'email_verified', Value: 'true' }],
+		}),
+	);
+};
+
+const acceptNativeDestination = async (userPoolId, user) => {
+	const username = user.Username;
+	if (
+		!username ||
+		isFederatedUsername(username) ||
+		user.UserStatus === 'EXTERNAL_PROVIDER' ||
+		user.UserStatus === 'UNCONFIRMED'
+	) {
+		return null;
+	}
+	await ensureEmailVerified(userPoolId, username, user.UserAttributes);
+	return username;
+};
+
+/**
+ * Resolves the native user that should receive the Google link. Prefer
+ * AdminGetUser (alias). When that hits a federated profile or misses because
+ * the native email is unverified, fall back to ListUsers.
  */
 const findNativeUsernameByEmailAlias = async (userPoolId, email) => {
-	let user;
 	try {
-		user = await client.send(
+		const user = await client.send(
 			new AdminGetUserCommand({
 				UserPoolId: userPoolId,
 				Username: email,
 			}),
 		);
+		const accepted = await acceptNativeDestination(userPoolId, user);
+		if (accepted) return accepted;
 	} catch (error) {
-		if (error.name === 'UserNotFoundException') return null;
-		throw error;
+		if (error.name !== 'UserNotFoundException') throw error;
 	}
 
-	if (
-		user.UserStatus === 'EXTERNAL_PROVIDER' ||
-		user.UserStatus === 'UNCONFIRMED' ||
-		attr(user.UserAttributes, 'email_verified') !== 'true'
-	) {
-		return null;
-	}
-	return user.Username ?? null;
+	let paginationToken;
+	do {
+		const listed = await client.send(
+			new ListUsersCommand({
+				UserPoolId: userPoolId,
+				Filter: `email = "${email.replace(/["\\]/g, '')}"`,
+				PaginationToken: paginationToken,
+			}),
+		);
+		const native = (listed.Users ?? []).find(
+			(user) =>
+				user.UserStatus !== 'EXTERNAL_PROVIDER' &&
+				user.UserStatus !== 'UNCONFIRMED' &&
+				!isFederatedUsername(user.Username),
+		);
+		if (native) {
+			return acceptNativeDestination(userPoolId, {
+				Username: native.Username,
+				UserStatus: native.UserStatus,
+				UserAttributes: native.Attributes,
+			});
+		}
+		paginationToken = listed.PaginationToken;
+	} while (paginationToken);
+
+	return null;
 };
 
 /** Creates a confirmed native user with a random, unknown password. */

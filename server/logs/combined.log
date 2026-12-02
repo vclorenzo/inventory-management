@@ -1387,3 +1387,80 @@
 {"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-01T05:48:33.656Z"}
 {"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-01T05:49:54.855Z"}
 {"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-01T05:50:42.583Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-02T02:42:12.112Z"}
+{"level":"info","message":"User signed in successfully: vnzlrnzo16@gmail.com","service":"acquisitions-api","timestamp":"2026-12-02T02:42:28.205Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:42:28.216Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:42:28.513Z"}
+{"level":"info","message":"User signed out successfully","service":"acquisitions-api","timestamp":"2026-12-02T02:42:31.390Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:42:51.196Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:43:40.436Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:43:40.478Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:43:54.379Z"}
+{"level":"info","message":"Profile vnzlrnzo16@gmail.com retrieved successfully","service":"acquisitions-api","timestamp":"2026-12-02T02:44:59.292Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:45:21.274Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:45:21.304Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:48:03.216Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:48:03.300Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:48:23.033Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:48:23.067Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:50:24.039Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:50:24.106Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:50:56.963Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:50:57.004Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:55:06.226Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:55:06.300Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:55:21.667Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:55:21.857Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:56:57.361Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:56:57.399Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:57:00.197Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T02:57:14.124Z"}
+{"level":"info","message":"User signed in successfully: vnzlrnzo16@gmail.com","service":"acquisitions-api","timestamp":"2026-12-02T03:25:59.574Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T03:25:59.583Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T03:25:59.745Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T03:27:19.952Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T03:27:20.029Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T03:27:40.154Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T03:27:40.238Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-02T11:39:34.093Z"}
+{"level":"info","message":"User signed in successfully: vnzlrnzo16@gmail.com","service":"acquisitions-api","timestamp":"2026-12-02T11:40:06.133Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T11:40:06.145Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T11:40:06.411Z"}
+{"level":"info","message":"User signed out successfully","service":"acquisitions-api","timestamp":"2026-12-02T12:04:59.352Z"}
+{"level":"warn","message":"Google profile is not linked and cannot be migrated yet; signing in with the legacy profile","service":"acquisitions-api","timestamp":"2026-12-02T12:05:26.806Z"}
+{"level":"error","message":"Google sign-in failed Email is already linked to another account","service":"acquisitions-api","stack":"Error: Email is already linked to another account\n    at C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\auth.service.ts:95:17\n    at Generator.next (<anonymous>)\n    at fulfilled (C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\auth.service.ts:28:58)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)","statusCode":409,"timestamp":"2026-12-02T12:05:27.175Z"}
+{"level":"warn","message":"Google profile is not linked and cannot be migrated yet; signing in with the legacy profile","service":"acquisitions-api","timestamp":"2026-12-02T12:05:39.542Z"}
+{"level":"error","message":"Google sign-in failed Email is already linked to another account","service":"acquisitions-api","stack":"Error: Email is already linked to another account\n    at C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\auth.service.ts:95:17\n    at Generator.next (<anonymous>)\n    at fulfilled (C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\auth.service.ts:28:58)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)","statusCode":409,"timestamp":"2026-12-02T12:05:39.824Z"}
+{"level":"warn","message":"Google profile is not linked and cannot be migrated yet; signing in with the legacy profile","service":"acquisitions-api","timestamp":"2026-12-02T12:06:17.426Z"}
+{"level":"error","message":"Google sign-in failed Email is already linked to another account","service":"acquisitions-api","stack":"Error: Email is already linked to another account\n    at C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\auth.service.ts:95:17\n    at Generator.next (<anonymous>)\n    at fulfilled (C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\auth.service.ts:28:58)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)","statusCode":409,"timestamp":"2026-12-02T12:06:17.732Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-02T12:19:29.594Z"}
+{"level":"error","message":"Google sign-in failed Google account email is not verified","service":"acquisitions-api","stack":"Error: Google account email is not verified\n    at C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\cognito.service.ts:904:9\n    at Generator.next (<anonymous>)\n    at fulfilled (C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\cognito.service.ts:5:58)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)","statusCode":403,"timestamp":"2026-12-02T12:25:02.132Z"}
+{"level":"info","message":"User signed in successfully: vnzlrnzo16@gmail.com","service":"acquisitions-api","timestamp":"2026-12-02T12:25:12.169Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T12:25:12.177Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T12:25:12.783Z"}
+{"level":"info","message":"User signed out successfully","service":"acquisitions-api","timestamp":"2026-12-02T12:25:15.154Z"}
+{"level":"info","message":"User signed in successfully: smthywrbn@gmail.com","service":"acquisitions-api","timestamp":"2026-12-02T12:25:23.322Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:25:23.330Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:25:23.464Z"}
+{"level":"info","message":"User signed out successfully","service":"acquisitions-api","timestamp":"2026-12-02T12:25:32.967Z"}
+{"level":"error","message":"Google sign-in failed Google account email is not verified","service":"acquisitions-api","stack":"Error: Google account email is not verified\n    at C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\cognito.service.ts:904:9\n    at Generator.next (<anonymous>)\n    at fulfilled (C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\cognito.service.ts:5:58)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)","statusCode":403,"timestamp":"2026-12-02T12:25:35.481Z"}
+{"level":"error","message":"Google sign-in failed Google account email is not verified","service":"acquisitions-api","stack":"Error: Google account email is not verified\n    at C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\cognito.service.ts:904:9\n    at Generator.next (<anonymous>)\n    at fulfilled (C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\cognito.service.ts:5:58)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)","statusCode":403,"timestamp":"2026-12-02T12:25:58.741Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T12:28:04.404Z"}
+{"level":"info","message":"User authenticated vnzlrnzo16@gmail.com (user)","service":"acquisitions-api","timestamp":"2026-12-02T12:28:04.444Z"}
+{"level":"info","message":"User signed out successfully","service":"acquisitions-api","timestamp":"2026-12-02T12:28:09.307Z"}
+{"level":"warn","message":"Google profile is not linked and cannot be migrated yet; signing in with the legacy profile","service":"acquisitions-api","timestamp":"2026-12-02T12:28:41.929Z"}
+{"level":"error","message":"Google sign-in failed Email is already linked to another account","service":"acquisitions-api","stack":"Error: Email is already linked to another account\n    at C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\auth.service.ts:95:17\n    at Generator.next (<anonymous>)\n    at fulfilled (C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\auth.service.ts:28:58)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)","statusCode":409,"timestamp":"2026-12-02T12:28:42.228Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-02T12:32:34.068Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-02T12:33:30.310Z"}
+{"level":"error","message":"Cognito token exchange failed: 400","service":"acquisitions-api","timestamp":"2026-12-02T12:35:28.289Z"}
+{"level":"error","message":"Google sign-in failed Google sign-in failed","service":"acquisitions-api","stack":"Error: Google sign-in failed\n    at C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\cognito.service.ts:913:9\n    at Generator.next (<anonymous>)\n    at fulfilled (C:\\Users\\Vanz\\Desktop\\PERN\\server\\src\\services\\cognito.service.ts:5:58)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)","statusCode":401,"timestamp":"2026-12-02T12:35:28.292Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:36:18.476Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:36:18.552Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:36:19.992Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:36:21.010Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:43:43.750Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:43:44.193Z"}
+{"level":"info","message":"User authenticated smthywrbn@gmail.com (admin)","service":"acquisitions-api","timestamp":"2026-12-02T12:43:50.021Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-02T13:08:35.956Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-02T13:11:47.670Z"}
+{"level":"info","message":"Socket.IO initialized","service":"acquisitions-api","timestamp":"2026-12-02T13:12:25.787Z"}

@@ -22,6 +22,7 @@ import {
 	AdminCreateUserCommand,
 	AdminGetUserCommand,
 	AdminSetUserPasswordCommand,
+	AdminUpdateUserAttributesCommand,
 	type AttributeType,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { PrismaClient } from '@prisma/client';
@@ -46,6 +47,21 @@ const setRandomPermanentPassword = (username: string) =>
 			Permanent: true,
 		}),
 	);
+
+/** ForgotPassword requires a verified email; linked/existing rows may lack it. */
+const ensureEmailVerified = (username: string, attributes?: AttributeType[]) => {
+	const verified =
+		attributes?.find((attribute) => attribute.Name === 'email_verified')
+			?.Value === 'true';
+	if (verified) return Promise.resolve();
+	return client.send(
+		new AdminUpdateUserAttributesCommand({
+			UserPoolId: config.userPoolId,
+			Username: username,
+			UserAttributes: [{ Name: 'email_verified', Value: 'true' }],
+		}),
+	);
+};
 
 const subOf = (attributes?: AttributeType[]) =>
 	attributes?.find((attribute) => attribute.Name === 'sub')?.Value;
@@ -134,8 +150,9 @@ async function main() {
 				// Prisma userId) and stopped before setting the password. Such
 				// a user is stuck in FORCE_CHANGE_PASSWORD with no way in, so
 				// finish setup first. Other Cognito users are never touched.
+				const ownedByImport = existing.Username === user.userId;
 				const needsPasswordSetup =
-					existing.Username === user.userId &&
+					ownedByImport &&
 					existing.UserStatus === 'FORCE_CHANGE_PASSWORD';
 				if (needsPasswordSetup) {
 					if (!dryRun) {
@@ -151,6 +168,14 @@ async function main() {
 					counts.wouldLinkExisting += 1;
 					console.log(`would link existing Cognito user: ${user.email}`);
 					continue;
+				}
+
+				// Import-created natives must be able to use Forgot password.
+				if (ownedByImport) {
+					await ensureEmailVerified(
+						user.userId,
+						existing.UserAttributes,
+					);
 				}
 
 				const sub = subOf(existing.UserAttributes);
@@ -208,6 +233,11 @@ async function main() {
 						throw error;
 					}
 					await setRandomPermanentPassword(user.userId);
+					// Import-created natives must be able to use Forgot password.
+					await ensureEmailVerified(
+						user.userId,
+						retained.UserAttributes,
+					);
 					const sub = subOf(retained.UserAttributes);
 					if (sub && !(await linkCognitoSub(user.userId, sub))) {
 						throw new Error(
