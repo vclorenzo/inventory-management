@@ -41,8 +41,7 @@ export const signupSchema = z.object({
   name: z.string().trim().min(2).max(255),
   email: emailSchema,
   password: cognitoPasswordSchema,
-  // Role is intentionally not accepted: public sign-up always creates a
-  // regular user. Admins are provisioned through trusted channels only.
+  role: z.enum(['user', 'admin']),
 });
 
 export const confirmSignupSchema = z.object({

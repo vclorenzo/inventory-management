@@ -27,12 +27,15 @@ export const hashPassword = async (password: string) => {
 };
 
 /**
- * Every identity created through Cognito starts as a regular user. The
- * Cognito `custom:role` attribute is never trusted for authorization because
- * pool sign-up can be called directly with the public client ID. Admins are
- * provisioned directly in the database.
+ * Fallback when no role was chosen (Google / legacy sync). Email sign-up
+ * stores the selected role on Cognito `custom:role` and applies it when the
+ * Prisma row is created on confirmation. Existing linked rows keep their
+ * stored role.
  */
 const DEFAULT_ROLE = "user";
+
+const normalizeRole = (role?: string) =>
+  role === "admin" || role === "user" ? role : DEFAULT_ROLE;
 
 const isUniqueConstraintError = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -66,12 +69,15 @@ export const syncCognitoUser = async ({
   email,
   name,
   passwordSet = false,
+  role,
 }: {
   sub: string;
   email: string;
   name: string;
   passwordSet?: boolean;
+  role?: string;
 }): Promise<SyncedUser> => {
+  const initialRole = normalizeRole(role);
   let user = await prisma.users.findUnique({
     where: { cognitoSub: sub },
     select: userSelect,
@@ -139,7 +145,7 @@ export const syncCognitoUser = async ({
             email,
             name,
             password,
-            role: DEFAULT_ROLE,
+            role: initialRole,
             cognitoSub: sub,
             passwordSetAt: passwordSet ? new Date() : null,
             profile: { create: {} },
@@ -300,17 +306,20 @@ export const registerUser = async ({
   name,
   email,
   password,
+  role,
 }: {
   name: string;
   email: string;
   password: string;
+  role: "user" | "admin";
 }) => {
   const { username } = await cognitoService.signUpUser({
     name,
     email,
     password,
+    role,
   });
-  logger.info(`Sign-up started for ${email}`);
+  logger.info(`Sign-up started for ${email} as ${role}`);
   // Needed to confirm: the email alias is inactive until confirmation.
   return { username };
 };
@@ -353,6 +362,7 @@ export const confirmRegistration = async ({
     email: profile.email,
     name: profile.name,
     passwordSet: true,
+    role: profile.role,
   });
 };
 

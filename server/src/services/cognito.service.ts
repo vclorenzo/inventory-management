@@ -218,10 +218,12 @@ export const signUpUser = async ({
 	email,
 	name,
 	password,
+	role = 'user',
 }: {
 	email: string;
 	name: string;
 	password: string;
+	role?: 'user' | 'admin';
 }) => {
 	const config = getCognitoConfig();
 	const username = randomUUID();
@@ -235,8 +237,8 @@ export const signUpUser = async ({
 				UserAttributes: [
 					{ Name: 'email', Value: email },
 					{ Name: 'name', Value: name },
-					// Informational only; authorization uses the database role.
-					{ Name: 'custom:role', Value: 'user' },
+					// Copied into the Prisma role on email confirmation.
+					{ Name: 'custom:role', Value: role },
 				],
 			}),
 		),
@@ -289,11 +291,14 @@ export const getCognitoUser = async (username: string) => {
 	const sub = attribute('sub');
 	const email = attribute('email');
 	if (!sub || !email) throw new AppError('Account not found', 404);
+	const rawRole = attribute('custom:role');
+	const role = rawRole === 'admin' || rawRole === 'user' ? rawRole : 'user';
 	return {
 		sub,
 		email,
 		emailVerified: attribute('email_verified') === 'true',
 		name: attribute('name') ?? email.split('@')[0],
+		role,
 	};
 };
 
