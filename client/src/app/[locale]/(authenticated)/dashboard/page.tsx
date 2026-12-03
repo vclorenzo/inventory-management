@@ -4,25 +4,25 @@ import {
 	Tag,
 	TrendingDown,
 	TrendingUp,
-} from 'lucide-react';
-import CardPopularProducts from './CardPopularProducts';
-import CardSalesSummary from './CardSalesSummary';
-import CardPurchaseSummary from './CardPurchaseSummary';
-import CardExpenseSummary from './CardExpenseSummary';
-import StatCard from './StatCard';
+} from 'lucide-react'
+import CardPopularProducts from './CardPopularProducts'
+import CardSalesSummary from './CardSalesSummary'
+import CardPurchaseSummary from './CardPurchaseSummary'
+import CardExpenseSummary from './CardExpenseSummary'
+import StatCard from './StatCard'
 
-type Props = {};
+type Props = {}
 
 const Dashboard = (props: Props) => {
 	return (
-		<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 xl:overflow-auto gap-10 pb-4 custom-grid-rows">
+		<div className="custom-grid-rows grid w-full min-w-0 grid-cols-1 gap-6 pb-4 sm:gap-10 md:grid-cols-2">
 			<CardPopularProducts />
 			<CardSalesSummary />
 			<CardPurchaseSummary />
 			<CardExpenseSummary />
-			<StatCard
+			{/* <StatCard
 				title="Customer & Expenses"
-				primaryIcon={<Package className="text-blue-600 w-6 h-6" />}
+				primaryIcon={<Package className="h-6 w-6 text-blue-600" />}
 				dateRange="22 - 29 October 2023"
 				details={[
 					{
@@ -41,7 +41,7 @@ const Dashboard = (props: Props) => {
 			/>
 			<StatCard
 				title="Dues & Pending Orders"
-				primaryIcon={<CheckCircle className="text-blue-600 w-6 h-6" />}
+				primaryIcon={<CheckCircle className="h-6 w-6 text-blue-600" />}
 				dateRange="22 - 29 October 2023"
 				details={[
 					{
@@ -60,7 +60,7 @@ const Dashboard = (props: Props) => {
 			/>
 			<StatCard
 				title="Sales & Discount"
-				primaryIcon={<Tag className="text-blue-600 w-6 h-6" />}
+				primaryIcon={<Tag className="h-6 w-6 text-blue-600" />}
 				dateRange="22 - 29 October 2023"
 				details={[
 					{
@@ -76,9 +76,9 @@ const Dashboard = (props: Props) => {
 						IconComponent: TrendingDown,
 					},
 				]}
-			/>
+			/> */}
 		</div>
-	);
-};
+	)
+}
 
-export default Dashboard;
+export default Dashboard
