@@ -34,6 +34,8 @@ export interface CognitoIdTokenClaims {
 	email_verified?: boolean | string;
 	name?: string;
 	token_use?: string;
+	/** Hosted domain when the account is Google Workspace / Cloud Identity. */
+	hd?: string;
 	'custom:role'?: string;
 	'cognito:username'?: string;
 }
@@ -48,6 +50,8 @@ export interface GoogleProfile {
 	name: string;
 	/** Cognito username. `Google_<sub>` means the identity is not linked. */
 	username?: string;
+	/** Present when Cognito forwards Google's Workspace hosted-domain claim. */
+	hd?: string;
 }
 
 /**
@@ -57,6 +61,22 @@ export interface GoogleProfile {
  */
 export const isFederatedUsername = (username?: string) =>
 	Boolean(username && /^google_/i.test(username));
+
+/**
+ * True when Google is authoritative for the address (Gmail, or verified
+ * Workspace/Cloud Identity with `hd`). Only then may an existing native
+ * account be linked from Google without a separate ownership challenge.
+ * @see https://developers.google.com/identity/sign-in/web/backend-auth
+ */
+export const isGoogleAuthoritativeEmail = (email: string, hd?: string) => {
+	const normalized = email.trim().toLowerCase();
+	const at = normalized.lastIndexOf('@');
+	if (at < 0) return false;
+	const domain = normalized.slice(at + 1);
+	if (domain === 'gmail.com' || domain === 'googlemail.com') return true;
+	const hosted = hd?.trim().toLowerCase();
+	return Boolean(hosted && domain === hosted);
+};
 
 export type PasswordSignInResult =
 	| { status: 'signed_in'; idToken: string; accessToken: string }
@@ -218,10 +238,12 @@ export const signUpUser = async ({
 	email,
 	name,
 	password,
+	role = 'user',
 }: {
 	email: string;
 	name: string;
 	password: string;
+	role?: 'user' | 'admin';
 }) => {
 	const config = getCognitoConfig();
 	const username = randomUUID();
@@ -235,8 +257,8 @@ export const signUpUser = async ({
 				UserAttributes: [
 					{ Name: 'email', Value: email },
 					{ Name: 'name', Value: name },
-					// Informational only; authorization uses the database role.
-					{ Name: 'custom:role', Value: 'user' },
+					// Copied into the Prisma role on email confirmation.
+					{ Name: 'custom:role', Value: role },
 				],
 			}),
 		),
@@ -289,11 +311,14 @@ export const getCognitoUser = async (username: string) => {
 	const sub = attribute('sub');
 	const email = attribute('email');
 	if (!sub || !email) throw new AppError('Account not found', 404);
+	const rawRole = attribute('custom:role');
+	const role = rawRole === 'admin' || rawRole === 'user' ? rawRole : 'user';
 	return {
 		sub,
 		email,
 		emailVerified: attribute('email_verified') === 'true',
 		name: attribute('name') ?? email.split('@')[0],
+		role,
 	};
 };
 
@@ -599,16 +624,34 @@ export const setPermanentPassword = async (
 /**
  * Deletes a federated `Google_<sub>` profile so the Pre sign-up Lambda can
  * link that Google identity to a native user on the next sign-in.
+ *
+ * After AdminLinkProviderForUser, AdminGetUser/AdminDeleteUser on
+ * `Google_<sub>` resolve to the linked native user. A delayed second
+ * callback must not delete that native account, so we only delete when the
+ * looked-up profile is still an unlinked EXTERNAL_PROVIDER federated row.
  */
 export const deleteFederatedUser = async (username: string) => {
 	if (!isFederatedUsername(username)) {
 		throw new AppError('Refusing to delete a non-federated user', 400);
 	}
 	try {
+		const user = await getCognitoClient().send(
+			new AdminGetUserCommand({
+				UserPoolId: getCognitoConfig().userPoolId,
+				Username: username,
+			}),
+		);
+		// Linked identity: Cognito returns the native destination here.
+		if (
+			!isFederatedUsername(user.Username) ||
+			user.UserStatus !== 'EXTERNAL_PROVIDER'
+		) {
+			return;
+		}
 		await getCognitoClient().send(
 			new AdminDeleteUserCommand({
 				UserPoolId: getCognitoConfig().userPoolId,
-				Username: username,
+				Username: user.Username,
 			}),
 		);
 	} catch (error) {
@@ -971,10 +1014,12 @@ export const exchangeCodeForProfile = async (
 		throw new AppError('Google account email is not verified', 403);
 	}
 
+	const hd = claims.hd?.trim();
 	return {
 		sub: claims.sub,
 		email: claims.email.toLowerCase(),
 		name: claims.name?.trim() || claims.email.split('@')[0],
 		username: claims['cognito:username'],
+		...(hd ? { hd } : {}),
 	};
 };

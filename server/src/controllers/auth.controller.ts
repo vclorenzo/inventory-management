@@ -66,15 +66,17 @@ export const signup = async (
   next: NextFunction,
 ) => {
   try {
-    const { name, email, password } = req.body as {
+    const { name, email, password, role } = req.body as {
       name: string;
       email: string;
       password: string;
+      role: 'user' | 'admin';
     };
     const { username } = await authService.registerUser({
       name: validator.escape(validator.trim(name)),
       email,
       password,
+      role,
     });
     return res.status(201).json({
       message: "Check your email for a confirmation code",
@@ -333,6 +335,7 @@ export const googleCallback = async (req: Request, res: Response) => {
         federatedSub: profile.sub,
         federatedUsername: profile.username,
         email: profile.email,
+        hd: profile.hd,
       });
       if (outcome === "retry") {
         return redirectToGoogle(res, retries + 1);

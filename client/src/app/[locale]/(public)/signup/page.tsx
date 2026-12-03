@@ -49,9 +49,17 @@ export default function SignupPage() {
     setInfo(null);
 
     try {
-      // The server does not accept a role; public sign-up is always "user".
-      const { name, email, password } = values;
-      const response = await signUp({ name, email, password }).unwrap();
+      const { name, email, password, role } = values;
+      if (role !== "user" && role !== "admin") {
+        setError("Role is required");
+        return;
+      }
+      const response = await signUp({
+        name,
+        email,
+        password,
+        role,
+      }).unwrap();
       setPendingUsername(response.data.username);
       setPendingEmail(response.data.email);
     } catch (err: unknown) {

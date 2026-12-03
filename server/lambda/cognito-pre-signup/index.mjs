@@ -32,6 +32,20 @@ const isFederatedUsername = (username) =>
 	Boolean(username && /^google_/i.test(username));
 
 /**
+ * Google is authoritative for Gmail and for Workspace/Cloud Identity when
+ * `hd` matches the email domain. Only then auto-link onto an existing native.
+ */
+const isGoogleAuthoritativeEmail = (email, hd) => {
+	const normalized = email.trim().toLowerCase();
+	const at = normalized.lastIndexOf('@');
+	if (at < 0) return false;
+	const domain = normalized.slice(at + 1);
+	if (domain === 'gmail.com' || domain === 'googlemail.com') return true;
+	const hosted = typeof hd === 'string' ? hd.trim().toLowerCase() : '';
+	return Boolean(hosted && domain === hosted);
+};
+
+/**
  * Migrated natives sometimes have email_verified=false, which blocks
  * ForgotPassword and makes AdminGetUser alias lookup prefer a later Google
  * profile. Google already proved inbox ownership in this trigger.
@@ -89,6 +103,9 @@ const findNativeUsernameByEmailAlias = async (userPoolId, email) => {
 				PaginationToken: paginationToken,
 			}),
 		);
+		// Confirmed natives only. Unconfirmed sign-ups are excluded; self-service
+		// email replacement stays pending until verified when the pool sets
+		// AttributesRequireVerificationBeforeUpdate=email (see README).
 		const native = (listed.Users ?? []).find(
 			(user) =>
 				user.UserStatus !== 'EXTERNAL_PROVIDER' &&
@@ -142,9 +159,16 @@ const createNativeUser = async (userPoolId, email, name) => {
  * user. If create loses a race on the email alias, resolve the winner and
  * continue.
  */
-const resolveDestinationUsername = async (userPoolId, email, name) => {
+const resolveDestinationUsername = async (userPoolId, email, name, hd) => {
 	const existing = await findNativeUsernameByEmailAlias(userPoolId, email);
-	if (existing) return existing;
+	if (existing) {
+		if (!isGoogleAuthoritativeEmail(email, hd)) {
+			throw new Error(
+				'Refusing to link Google identity: email is not a Google-hosted address',
+			);
+		}
+		return existing;
+	}
 
 	try {
 		return await createNativeUser(userPoolId, email, name);
@@ -152,6 +176,11 @@ const resolveDestinationUsername = async (userPoolId, email, name) => {
 		if (error.name !== 'AliasExistsException') throw error;
 		const raced = await findNativeUsernameByEmailAlias(userPoolId, email);
 		if (!raced) throw error;
+		if (!isGoogleAuthoritativeEmail(email, hd)) {
+			throw new Error(
+				'Refusing to link Google identity: email is not a Google-hosted address',
+			);
+		}
 		return raced;
 	}
 };
@@ -179,6 +208,7 @@ export const handler = async (event) => {
 		userPoolId,
 		email,
 		attributes.name?.trim() || email.split('@')[0],
+		attributes['custom:hd'] ?? attributes.hd,
 	);
 
 	await client.send(
