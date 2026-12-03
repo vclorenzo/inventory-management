@@ -19,15 +19,21 @@ body,
 	@apply text-gray-900;
 }
 
+/* Rows 1–3 fixed for Popular Products / Sales.
+	 Later rows (Purchase, Expense, StatCards) grow to fit content. */
 @media (min-width: 768px) {
 	.custom-grid-rows {
-		grid-template-rows: repeat(8, 20vh);
+		grid-template-rows: repeat(3, 20vh);
+		grid-auto-rows: minmax(20vh, auto);
 	}
 }
 
+/* Rows 1–6 fixed for Popular Products / Sales / Purchase / Expense mosaic.
+	 Extra rows only appear when needed (e.g. StatCards). */
 @media (min-width: 1280px) {
 	.custom-grid-rows {
-		grid-template-rows: repeat(8, 7.5vh);
+		grid-template-rows: repeat(6, 7.5vh);
+		grid-auto-rows: minmax(7.5vh, auto);
 	}
 }
 
