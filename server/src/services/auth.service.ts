@@ -249,10 +249,13 @@ export const resolveUnlinkedGoogleSignIn = async ({
   federatedSub,
   federatedUsername,
   email,
+  hd,
 }: {
   federatedSub: string;
   federatedUsername: string;
   email: string;
+  /** Google Workspace hosted domain from the ID token, when present. */
+  hd?: string;
 }): Promise<"retry" | "legacy"> => {
   if (!cognitoService.isFederatedUsername(federatedUsername)) {
     return "legacy";
@@ -267,6 +270,15 @@ export const resolveUnlinkedGoogleSignIn = async ({
     await cognitoService.findNativeUsernameByEmail(email);
 
   if (nativeUsername) {
+    // email_verified alone is not enough for non-Gmail Google accounts:
+    // Google may no longer control that third-party inbox. Auto-link only
+    // when Google is authoritative (Gmail or Workspace hd).
+    if (!cognitoService.isGoogleAuthoritativeEmail(email, hd)) {
+      throw new AppError(
+        "Google sign-in cannot be linked to this account automatically. Sign in with your email and password instead.",
+        403,
+      );
+    }
     // Clear the federated subject and delete the Google profile before
     // verifying the native email. The federated user holds the verified
     // alias; AdminUpdateUserAttributes would transfer or conflict with it,

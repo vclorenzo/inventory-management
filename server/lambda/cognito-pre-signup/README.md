@@ -25,6 +25,13 @@ created when missing) with `AdminLinkProviderForUser`.
 
 ## Notes
 
+- Pool setting `AttributesRequireVerificationBeforeUpdate` must include
+  `email`. The app client otherwise allows self-service `UpdateUserAttributes`
+  to store a new address with `email_verified=false` on a confirmed user; the
+  ListUsers native fallback below would then treat that row as a link target.
+  With that pool setting, Cognito keeps the prior verified email active until
+  the new value is confirmed, so the fallback can keep accepting confirmed
+  natives (including migrated `email_verified=false` healed via Google proof).
 - A Google identity can only be linked before it has signed in. A pre-existing
   `Google_<sub>` user must be deleted first; the server does this on the next
   Google sign-in for legacy users.

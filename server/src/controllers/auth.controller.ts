@@ -335,6 +335,7 @@ export const googleCallback = async (req: Request, res: Response) => {
         federatedSub: profile.sub,
         federatedUsername: profile.username,
         email: profile.email,
+        hd: profile.hd,
       });
       if (outcome === "retry") {
         return redirectToGoogle(res, retries + 1);
