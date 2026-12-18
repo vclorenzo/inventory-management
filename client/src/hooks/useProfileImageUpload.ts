@@ -2,6 +2,8 @@ import { usePresignProfileImageMutation } from '@/state/internal/profileApi'
 import { getMutationErrorMessage } from '@/utils/mutation'
 import { useCallback, useRef, useState } from 'react'
 
+const UPLOAD_TIMEOUT_MS = 60_000
+
 function putFile(
 	url: string,
 	file: File,
@@ -10,6 +12,7 @@ function putFile(
 	return new Promise((resolve, reject) => {
 		const request = new XMLHttpRequest()
 		request.open('PUT', url)
+		request.timeout = UPLOAD_TIMEOUT_MS
 		request.setRequestHeader('Content-Type', file.type)
 
 		request.upload.onprogress = (event) => {
@@ -24,6 +27,8 @@ function putFile(
 			}
 		}
 		request.onerror = () => reject(new Error(`Failed to upload ${file.name}`))
+		request.ontimeout = () =>
+			reject(new Error(`Upload of ${file.name} timed out`))
 
 		request.send(file)
 	})

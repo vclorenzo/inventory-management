@@ -53,15 +53,15 @@ export const updateProfile = async (id: string, data: UpdateProfileInput) => {
     throw new AppError("User not found", 404);
   }
 
-  let updatedUser = existingUser;
-  if (data.name !== undefined) {
-    updatedUser = await userService.updateUser(id, { name: data.name });
-  }
-
   const avatarUrl =
     data.avatarUrl !== undefined
       ? assertOwnedProfileImageUrl(data.avatarUrl, id)
       : undefined;
+
+  let updatedUser = existingUser;
+  if (data.name !== undefined) {
+    updatedUser = await userService.updateUser(id, { name: data.name });
+  }
 
   const updatedProfile = await prisma.profile.update({
     where: { userId: id },
