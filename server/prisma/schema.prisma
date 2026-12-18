@@ -43,6 +43,7 @@ model Profile {
   profileId      String    @id @default(uuid())
   userId         String    @unique
 
+  avatarUrl      String?
   gender         String?
   contactNumber  String?
   birthday       DateTime?

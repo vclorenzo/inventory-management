@@ -2,7 +2,33 @@ import { NextFunction, Request, Response } from "express";
 import logger from "#config/logger.ts";
 import * as profileService from "#services/profile.service.ts";
 import * as addressService from "#services/address.service.ts";
+import * as userService from "#services/user.service.ts";
 import { AppError } from "#error/AppError.ts";
+import { createProfileImageUpload } from "#utils/s3.ts";
+
+export const presignProfileImage = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+    const existingUser = await userService.getUserById(id);
+    if (!existingUser) {
+      res.status(404).json({ message: "User not found" });
+      return;
+    }
+
+    const upload = await createProfileImageUpload(id, req.body.file);
+    res.status(200).json({ data: upload });
+  } catch (error: any) {
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({ message: error.message });
+      return;
+    }
+    logger.error("Failed to create profile image upload URL", error);
+    res.status(500).json({ message: "Failed to prepare image upload" });
+  }
+};
 
 export const getProfileById = async (
   req: Request,

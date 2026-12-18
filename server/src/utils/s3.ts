@@ -47,6 +47,7 @@ const getS3Client = () => {
 };
 
 const productImagePrefix = (userId: string) => `products/${userId}/`;
+const profileImagePrefix = (userId: string) => `profiles/${userId}/`;
 
 /**
  * Validates the requested files and returns a presigned PUT URL for each one.
@@ -143,4 +144,65 @@ export const assertOwnedProductImageUrls = (
   }
 
   return [...unique];
+};
+
+/**
+ * Validates a single profile image file and returns a presigned PUT URL.
+ */
+export const createProfileImageUpload = async (
+  userId: string,
+  file: ProductImageUploadRequest,
+): Promise<ProductImageUpload> => {
+  if (!PRODUCT_IMAGE_TYPES[file.type]) {
+    throw new AppError(`${file.name} is not a JPG, PNG, or WebP image`, 400);
+  }
+  if (file.size <= 0 || file.size > PRODUCT_IMAGE_MAX_BYTES) {
+    throw new AppError(
+      `${file.name} must be ${PRODUCT_IMAGE_MAX_BYTES / (1024 * 1024)} MB or smaller`,
+      400,
+    );
+  }
+
+  const { client, config } = getS3Client();
+  const key = `${profileImagePrefix(userId)}${randomUUID()}.${PRODUCT_IMAGE_TYPES[file.type]}`;
+  const uploadUrl = await getSignedUrl(
+    client,
+    new PutObjectCommand({
+      Bucket: config.bucket,
+      Key: key,
+      ContentType: file.type,
+      ContentLength: file.size,
+    }),
+    {
+      expiresIn: UPLOAD_URL_EXPIRES_IN_SECONDS,
+      unhoistableHeaders: new Set(["content-length"]),
+      signableHeaders: new Set(["content-type"]),
+    },
+  );
+
+  return { uploadUrl, publicUrl: `${config.publicBaseUrl}/${key}` };
+};
+
+/**
+ * Ensures the avatar URL points at an image this user uploaded to our bucket,
+ * or is null when clearing the profile image.
+ */
+export const assertOwnedProfileImageUrl = (
+  url: unknown,
+  userId: string,
+): string | null => {
+  if (url === null) return null;
+
+  const allowedPrefix = `${getS3Config().publicBaseUrl}/${profileImagePrefix(userId)}`;
+  if (
+    typeof url !== "string" ||
+    !url.startsWith(allowedPrefix) ||
+    url.length === allowedPrefix.length ||
+    url.slice(allowedPrefix.length).includes("/") ||
+    url.includes("..")
+  ) {
+    throw new AppError("Profile image URL is not valid", 400);
+  }
+
+  return url;
 };
