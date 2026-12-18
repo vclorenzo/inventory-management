@@ -118,7 +118,6 @@ const Navbar = () => {
 										onClick={me ? toggleDropdown : undefined}
 										role={me ? 'button' : undefined}
 										tabIndex={me ? 0 : -1}
-										aria-haspopup={me ? 'menu' : undefined}
 										aria-expanded={me ? isOpen : undefined}
 										onKeyDown={
 											me
