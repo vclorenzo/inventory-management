@@ -35,6 +35,7 @@ export type AddressFormValues = {
 export type Profile = {
   email: string;
   name: string | undefined;
+  avatarUrl?: string | null;
   gender?: string | null;
   contactNumber?: string | null;
   birthday?: string | null;
@@ -49,6 +50,7 @@ export type ProfileResponse = {
     updatedProfile: {
       profileId: string;
       userId: string;
+      avatarUrl: string | null;
       gender: string | null;
       contactNumber: string | null;
       birthday: string | null;
@@ -60,10 +62,22 @@ export type ProfileResponse = {
 };
 
 export type ProfileRequest = {
-  name: string;
+  name?: string;
+  avatarUrl?: string | null;
   gender?: string;
   contactNumber?: string;
   birthday?: string;
+};
+
+export type ProfileImageUploadFile = {
+  name: string;
+  type: string;
+  size: number;
+};
+
+export type ProfileImageUpload = {
+  uploadUrl: string;
+  publicUrl: string;
 };
 
 export type AddressRequest = {

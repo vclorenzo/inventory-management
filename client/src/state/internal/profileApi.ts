@@ -2,6 +2,8 @@ import {
   Address,
   AddressRequest,
   Profile,
+  ProfileImageUpload,
+  ProfileImageUploadFile,
   ProfileRequest,
   ProfileResponse,
 } from "@/types/pages/Profile";
@@ -72,6 +74,22 @@ export const profileApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Profile"],
     }),
+    presignProfileImage: builder.mutation<
+      ProfileImageUpload,
+      { userId: string; file: ProfileImageUploadFile }
+    >({
+      query: ({ userId, file }) => ({
+        url: `/profile/${userId}/image/presign`,
+        method: "POST",
+        body: { file },
+      }),
+      transformResponse: (response: { data?: ProfileImageUpload }) => {
+        if (!response.data) {
+          throw new Error("Failed to prepare image upload");
+        }
+        return response.data;
+      },
+    }),
   }),
 });
 
@@ -81,4 +99,5 @@ export const {
   useCreateAddressMutation,
   useUpdateAddressMutation,
   useDeleteAddressMutation,
+  usePresignProfileImageMutation,
 } = profileApi;

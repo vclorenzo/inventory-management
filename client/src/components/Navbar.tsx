@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import NotificationBell from '@/components/NotificationBell'
 import { useMe } from '@/hooks/useMe'
+import { useProfile } from '@/hooks/useProfile'
 import LanguageSwitcher from './LanguageSwitcher'
 
 const Navbar = () => {
@@ -45,7 +46,9 @@ const Navbar = () => {
 	}, [dispatch, isSidebarCollapsed])
 
 	const { me } = useMe()
+	const { profile } = useProfile(me?.data.userId ?? '')
 	const { name, email } = me?.data ?? { name: '', email: '' }
+	const avatarUrl = profile?.avatarUrl ?? null
 	const [signOut] = useSignOutMutation()
 
 	const toggleDropdown = useCallback(() => {
@@ -123,9 +126,18 @@ const Navbar = () => {
 							>
 								{me ? (
 									<>
-										<div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
-											{initials}
-										</div>
+										{avatarUrl ? (
+											// eslint-disable-next-line @next/next/no-img-element
+											<img
+												src={avatarUrl}
+												alt={me.data.name || 'Profile image'}
+												className="h-9 w-9 rounded-full object-cover"
+											/>
+										) : (
+											<div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
+												{initials}
+											</div>
+										)}
 										<div className="font-semibold">{me.data.name}</div>
 									</>
 								) : (

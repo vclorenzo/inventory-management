@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PRODUCT_IMAGE_MAX_BYTES, PRODUCT_IMAGE_TYPES } from "#utils/s3.ts";
 
 const emptyToNull = (value: unknown) => {
   if (value === undefined) return undefined;
@@ -6,9 +7,18 @@ const emptyToNull = (value: unknown) => {
   return value;
 };
 
+export const presignProfileImageSchema = z.object({
+  file: z.object({
+    name: z.string().trim().min(1).max(255),
+    type: z.enum(Object.keys(PRODUCT_IMAGE_TYPES) as [string, ...string[]]),
+    size: z.number().int().positive().max(PRODUCT_IMAGE_MAX_BYTES),
+  }),
+});
+
 export const updateProfileSchema = z
   .object({
     name: z.string().min(2).max(255).trim().optional(),
+    avatarUrl: z.preprocess(emptyToNull, z.string().url().nullable().optional()),
     gender: z.preprocess(
       emptyToNull,
       z
