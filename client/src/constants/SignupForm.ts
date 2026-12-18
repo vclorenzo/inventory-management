@@ -49,6 +49,17 @@ export function buildSignupFormFields({
       },
     },
     {
+      name: "confirmPassword",
+      label: "Confirm password",
+      type: "password",
+      autoComplete: "new-password",
+      rules: {
+        required: "Please confirm your password",
+        validate: (value: string) =>
+          value === getValues("password") || "Passwords do not match",
+      },
+    },
+    {
       name: "role",
       label: "Role",
       type: "select",

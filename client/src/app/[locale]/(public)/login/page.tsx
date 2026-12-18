@@ -1,6 +1,7 @@
 'use client'
 
 import GoogleSignInButton from '@/components/auth/google-sign-in-button'
+import PasswordInput from '@/components/auth/password-input'
 import Link from '@/components/LocalizedLink'
 import { buildLoginFormFields } from '@/constants/LoginForm'
 import { validatePassword } from '@/constants/PasswordPolicy'
@@ -118,9 +119,8 @@ export default function LoginPage() {
 								>
 									New password
 								</label>
-								<input
+								<PasswordInput
 									id="password"
-									type="password"
 									autoComplete="new-password"
 									aria-invalid={!!newPasswordForm.formState.errors.password}
 									aria-describedby={
@@ -148,9 +148,8 @@ export default function LoginPage() {
 								>
 									Confirm new password
 								</label>
-								<input
+								<PasswordInput
 									id="confirmPassword"
-									type="password"
 									autoComplete="new-password"
 									aria-invalid={!!newPasswordForm.formState.errors.confirmPassword}
 									aria-describedby={
@@ -237,15 +236,26 @@ export default function LoginPage() {
 												</Link>
 											) : null}
 										</div>
-										<input
-											id={field.name}
-											type={field.type}
-											autoComplete={field.autoComplete}
-											aria-invalid={hasFieldError}
-											aria-describedby={hasFieldError ? errorId : undefined}
-											{...register(field.name, field.rules)}
-											className={INPUT_CLASS}
-										/>
+										{isPassword ? (
+											<PasswordInput
+												id={field.name}
+												autoComplete={field.autoComplete}
+												aria-invalid={hasFieldError}
+												aria-describedby={hasFieldError ? errorId : undefined}
+												{...register(field.name, field.rules)}
+												className={INPUT_CLASS}
+											/>
+										) : (
+											<input
+												id={field.name}
+												type={field.type}
+												autoComplete={field.autoComplete}
+												aria-invalid={hasFieldError}
+												aria-describedby={hasFieldError ? errorId : undefined}
+												{...register(field.name, field.rules)}
+												className={INPUT_CLASS}
+											/>
+										)}
 										{hasFieldError ? (
 											<p id={errorId} className="text-sm text-red-600">
 												{fieldError}
