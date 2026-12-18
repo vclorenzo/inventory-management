@@ -9,6 +9,7 @@ import { toggleDarkMode } from '@/utils/global'
 import { Bookmark, Gavel, Menu, Moon, ShoppingCart, Sun } from 'lucide-react'
 import Link from '@/components/LocalizedLink'
 import { useLocalePath } from '@/hooks/useLocalePath'
+import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import NotificationBell from '@/components/NotificationBell'
@@ -20,6 +21,10 @@ const Navbar = () => {
 	const [isOpen, setIsOpen] = useState(false)
 	const dropdownRef = useRef<HTMLDivElement | null>(null)
 	const { push } = useLocalePath()
+	const pathname = usePathname()
+	const isAuthPage = /^(\/[^/]+)?\/(login|signup|forgot-password)(\/|$)/.test(
+		pathname ?? '',
+	)
 	const { t } = useTranslation()
 
 	useEffect(() => {
@@ -104,89 +109,92 @@ const Navbar = () => {
 						{me ? <NotificationBell /> : null}
 						<LanguageSwitcher isLocale={true} />
 
-						<hr className="mx-3 h-7 w-0 border border-l border-solid border-gray-300" />
-						<div className="relative" ref={dropdownRef}>
-							<div
-								className={`flex items-center gap-3 ${me ? 'cursor-pointer' : ''}`}
-								onClick={me ? toggleDropdown : undefined}
-								role={me ? 'button' : undefined}
-								tabIndex={me ? 0 : -1}
-								aria-haspopup={me ? 'menu' : undefined}
-								aria-expanded={me ? isOpen : undefined}
-								onKeyDown={
-									me
-										? (e) => {
-												if (e.key === 'Enter' || e.key === ' ') {
-													e.preventDefault()
-													toggleDropdown()
-												}
-											}
-										: undefined
-								}
-							>
-								{me ? (
-									<>
-										{avatarUrl ? (
-											// eslint-disable-next-line @next/next/no-img-element
-											<img
-												src={avatarUrl}
-												alt={me.data.name || 'Profile image'}
-												className="h-9 w-9 rounded-full object-cover"
-											/>
+						{me || !isAuthPage ? (
+							<>
+								<hr className="mx-3 h-7 w-0 border border-l border-solid border-gray-300" />
+								<div className="relative" ref={dropdownRef}>
+									<div
+										className={`flex items-center gap-3 ${me ? 'cursor-pointer' : ''}`}
+										onClick={me ? toggleDropdown : undefined}
+										role={me ? 'button' : undefined}
+										tabIndex={me ? 0 : -1}
+										aria-expanded={me ? isOpen : undefined}
+										onKeyDown={
+											me
+												? (e) => {
+														if (e.key === 'Enter' || e.key === ' ') {
+															e.preventDefault()
+															toggleDropdown()
+														}
+													}
+												: undefined
+										}
+									>
+										{me ? (
+											<>
+												{avatarUrl ? (
+													// eslint-disable-next-line @next/next/no-img-element
+													<img
+														src={avatarUrl}
+														alt={me.data.name || 'Profile image'}
+														className="h-9 w-9 rounded-full object-cover"
+													/>
+												) : (
+													<div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
+														{initials}
+													</div>
+												)}
+												<div className="font-semibold">{me.data.name}</div>
+											</>
 										) : (
-											<div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 font-semibold text-white">
-												{initials}
-											</div>
+											<Link
+												href="/login"
+												className="rounded-lg border border-blue-500 px-4 py-2 text-blue-600 hover:bg-blue-50"
+											>
+												Login
+											</Link>
 										)}
-										<div className="font-semibold">{me.data.name}</div>
-									</>
-								) : (
-									<Link
-										href="/login"
-										className="rounded-lg border border-blue-500 px-4 py-2 text-blue-600 hover:bg-blue-50"
-									>
-										Login
-									</Link>
-								)}
-							</div>
-							{isOpen && me && (
-								<div className="animate-dropdown absolute -right-1 z-50 mt-6 w-48 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg">
-									<Link
-										href="/account"
-										className="block px-4 py-2 text-sm hover:bg-gray-100"
-										onClick={() => setIsOpen(false)}
-									>
-										Account
-									</Link>
-									<Link
-										href="/account/settings"
-										className="block px-4 py-2 text-sm hover:bg-gray-100"
-										onClick={() => setIsOpen(false)}
-									>
-										Settings
-									</Link>
+									</div>
+									{isOpen && me && (
+										<div className="animate-dropdown absolute -right-1 z-50 mt-6 w-48 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-lg">
+											<Link
+												href="/account"
+												className="block px-4 py-2 text-sm hover:bg-gray-100"
+												onClick={() => setIsOpen(false)}
+											>
+												Account
+											</Link>
+											<Link
+												href="/account/settings"
+												className="block px-4 py-2 text-sm hover:bg-gray-100"
+												onClick={() => setIsOpen(false)}
+											>
+												Settings
+											</Link>
 
-									<button
-										type="button"
-										className="w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-gray-100"
-										onClick={async () => {
-											setIsOpen(false)
+											<button
+												type="button"
+												className="w-full px-4 py-2 text-left text-sm text-red-500 hover:bg-gray-100"
+												onClick={async () => {
+													setIsOpen(false)
 
-											try {
-												await signOut().unwrap()
-												dispatch(api.util.resetApiState())
-												dispatch(externalApi.util.resetApiState())
-												push('/login')
-											} finally {
-												disconnectSocket()
-											}
-										}}
-									>
-										Logout
-									</button>
+													try {
+														await signOut().unwrap()
+														dispatch(api.util.resetApiState())
+														dispatch(externalApi.util.resetApiState())
+														push('/login')
+													} finally {
+														disconnectSocket()
+													}
+												}}
+											>
+												Logout
+											</button>
+										</div>
+									)}
 								</div>
-							)}
-						</div>
+							</>
+						) : null}
 					</div>
 					{me ? (
 						<div>

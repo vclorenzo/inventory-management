@@ -38,7 +38,8 @@ export type SignUpFormValues = {
 	name: string
 	email: string
 	password: string
-	role: 'user' | 'admin'
+	confirmPassword: string
+	role: 'user' | 'admin' | ''
 }
 export type LoginFormValues = {
 	email: string
