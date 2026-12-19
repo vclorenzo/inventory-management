@@ -44,8 +44,14 @@ const ProfileBanner = ({ userId }: Props) => {
 	const [uploadError, setUploadError] = useState<string | null>(null)
 
 	const profile = userId
-		? { name: user?.name ?? '', email: user?.email ?? '' }
-		: { name: me?.data.name ?? '', email: me?.data.email ?? '' }
+		? {
+				name: userProfile?.name ?? user?.name ?? '',
+				email: userProfile?.email ?? user?.email ?? '',
+			}
+		: {
+				name: userProfile?.name ?? me?.data.name ?? '',
+				email: userProfile?.email ?? me?.data.email ?? '',
+			}
 
 	const { name, email } = profile
 	const initials = (name || email || '?').trim().charAt(0).toUpperCase()
