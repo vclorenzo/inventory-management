@@ -1,14 +1,14 @@
 'use client'
 
-import Header from '@/components/Header'
-import SectionCard from '@/components/SectionCard'
+import Header from '@/components/layout/Header'
+import SectionCard from '@/components/ui/SectionCard'
 import { useAppDispatch, useAppSelector } from '@/state/redux'
 import { UserSetting } from '@/types/pages/User'
 import { toggleDarkMode } from '@/utils/global'
 import { setIsNotificationBubbleEnabled } from '@/state'
 import { useState } from 'react'
 import { mockPreferencesSettings } from '../../constants/User'
-import LanguageSwitcher from '@/components/LanguageSwitcher'
+import LanguageSwitcher from '@/components/i18n/LanguageSwitcher'
 
 const Preferences = () => {
 	const [preferencesSettings, setPreferencesSettings] = useState<UserSetting[]>(

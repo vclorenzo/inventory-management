@@ -4,7 +4,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import ProviderWrapper from '@/app/[locale]/dashboardWrapper'
 import { getTranslations } from '@/app/i18n'
-import TranslationsProvider from '@/components/TranslationsProvider'
+import TranslationsProvider from '@/components/providers/TranslationsProvider'
 import i18nConfig from '../../../i18nConfig'
 
 const inter = Inter({ subsets: ['latin'] })

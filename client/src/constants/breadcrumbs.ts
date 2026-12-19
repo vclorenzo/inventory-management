@@ -1,4 +1,4 @@
-import { BreadcrumbItem } from '@/components/Breadcrumbs'
+import { BreadcrumbItem } from '@/components/layout/Breadcrumbs'
 
 const productTrail = (
 	root: BreadcrumbItem,

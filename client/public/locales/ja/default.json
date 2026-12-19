@@ -1,6 +1,12 @@
 {
   "header": {
+    "marketplace": "マーケットプレイス",
     "auctions": "オークション",
-    "marketplace": "マーケットプレイス"
+    "toggleSidebar": "サイドバーを切り替え",
+    "switchToLightMode": "ライトモードに切り替え",
+    "switchToDarkMode": "ダークモードに切り替え",
+    "bookmarks": "ブックマーク",
+    "bids": "入札",
+    "cart": "カート"
   }
 }

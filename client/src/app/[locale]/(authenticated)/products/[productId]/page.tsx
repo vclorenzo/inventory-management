@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { A11y, Navigation, Pagination } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
 
-import Breadcrumbs from '@/components/Breadcrumbs'
+import Breadcrumbs from '@/components/layout/Breadcrumbs'
 import { useProductById } from '@/hooks/useProducts'
 import { ProductFormValues } from '@/types/pages/Products'
 import { productToFormValues } from '@/utils/productForm'
@@ -17,16 +17,16 @@ import {
 	Pencil,
 } from 'lucide-react'
 import Image from 'next/image'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 import 'swiper/css'
 import 'swiper/css/navigation'
 import 'swiper/css/pagination'
 import 'swiper/css/scrollbar'
 import { accountProductBreadcrumbs } from '@/constants/breadcrumbs'
 import ProductModal from '../ProductModal'
-import Reviews from '@/components/Reviews'
-import ProfileBanner from '@/components/ProfileBanner'
-import ProductRating from '@/components/ProductRating'
+import Reviews from '@/components/products/Reviews'
+import ProfileBanner from '@/components/profile/ProfileBanner'
+import ProductRating from '@/components/products/ProductRating'
 import {
 	PRODUCT_STATUS,
 	productStatusLabel,

@@ -3,9 +3,9 @@
 import AuctionModal from '@/app/[locale]/(authenticated)/products/AuctionModal'
 import BulkUploadModal from '@/app/[locale]/(authenticated)/products/BulkUploadModal'
 import ProductModal from '@/app/[locale]/(authenticated)/products/ProductModal'
-import { AuctionsDataTable } from '@/components/AuctionsDataTable'
-import Header from '@/components/Header'
-import { ProductsDataTable } from '@/components/ProductsDataTable'
+import { AuctionsDataTable } from '@/components/tables/AuctionsDataTable'
+import Header from '@/components/layout/Header'
+import { ProductsDataTable } from '@/components/tables/ProductsDataTable'
 import { useMe } from '@/hooks/useMe'
 import {
 	useCreateAuctionMutation,
@@ -20,7 +20,7 @@ import { ProductFormValues } from '@/types/pages/Products'
 import { CircularProgress } from '@mui/material'
 import { PlusCircleIcon, Upload } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import Tabs from '@/components/Tabs'
+import Tabs from '@/components/ui/Tabs'
 import { getMutationErrorMessage } from '@/utils/mutation'
 
 type InventoryTab = 'marketplace' | 'auctions'

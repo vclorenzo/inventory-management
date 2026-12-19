@@ -23,7 +23,12 @@ const Tabs = ({
 	onChange,
 }: TabsProps) => {
 	const [internalIndex, setInternalIndex] = useState(defaultIndex);
-	const activeIndex = controlledIndex ?? internalIndex;
+	const rawIndex = controlledIndex ?? internalIndex;
+	const activeIndex =
+		tabs.length === 0
+			? -1
+			: Math.min(Math.max(rawIndex, 0), tabs.length - 1);
+	const activeTab = activeIndex >= 0 ? tabs[activeIndex] : undefined;
 
 	const handleTabClick = (index: number) => {
 		if (controlledIndex === undefined) {
@@ -60,11 +65,13 @@ const Tabs = ({
 			</div>
 
 			{/* Tab content */}
-			<div className="mt-4">
-				<div key={activeIndex} className="animate-fade-in">
-					{tabs[activeIndex].content}
+			{activeTab ? (
+				<div className="mt-4">
+					<div key={activeIndex} className="animate-fade-in">
+						{activeTab.content}
+					</div>
 				</div>
-			</div>
+			) : null}
 		</div>
 	);
 };

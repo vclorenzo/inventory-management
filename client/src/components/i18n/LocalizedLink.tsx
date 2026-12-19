@@ -4,7 +4,7 @@ import { withLocale } from '@/utils/localePath'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import type { ComponentProps } from 'react'
-import i18nConfig from '../../i18nConfig'
+import i18nConfig from '../../../i18nConfig'
 
 type LocalizedLinkProps = ComponentProps<typeof Link>
 

@@ -1,6 +1,6 @@
 'use client'
 
-import MakeOfferModal from '@/components/MakeOfferModal'
+import MakeOfferModal from '@/components/modals/MakeOfferModal'
 import { useCart } from '@/hooks/useCart'
 import { useMe } from '@/hooks/useMe'
 import { useAddBidMutation } from '@/state/internal/bidsApi'

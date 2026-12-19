@@ -1,11 +1,11 @@
 'use client'
 
-import Header from '@/components/Header'
-import Tabs from '@/components/Tabs'
+import Header from '@/components/layout/Header'
+import Tabs from '@/components/ui/Tabs'
 import { CircularProgress } from '@mui/material'
-import ProductsCatalog from '@/components/ProductsCatalog'
-import Reviews from '@/components/Reviews'
-import ProfileBanner from '@/components/ProfileBanner'
+import ProductsCatalog from '@/components/products/ProductsCatalog'
+import Reviews from '@/components/products/Reviews'
+import ProfileBanner from '@/components/profile/ProfileBanner'
 import { useUser } from '@/hooks/useUser'
 import { useParams } from 'next/navigation'
 
@@ -44,11 +44,9 @@ function SellerAccount() {
 		<div className="w-full">
 			<Header name={`${user.name}'s Account`} />
 			<div className="mt-5 overflow-x-auto shadow-md">
-				<table className="min-w-full rounded-lg bg-white">
-					<tbody>
-						<ProfileBanner userId={userId} />
-					</tbody>
-				</table>
+				<div className="min-w-full rounded-lg bg-white">
+					<ProfileBanner userId={userId} />
+				</div>
 				<Tabs
 					tabs={[
 						{

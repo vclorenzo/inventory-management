@@ -5,8 +5,8 @@ import { formatEndedAt } from '@/utils/dateFormatter'
 import { getProductImageSrc } from '@/utils/productImage'
 import { Package } from 'lucide-react'
 import Image from 'next/image'
-import Link from '@/components/LocalizedLink'
-import { useEffect, useState } from 'react'
+import Link from '@/components/i18n/LocalizedLink'
+import { MouseEvent, useEffect, useState } from 'react'
 
 const IMAGE_SIZE = 72
 
@@ -18,7 +18,7 @@ export function getNotificationHref(notification: NotificationItem) {
 
 type NotificationListItemProps = {
 	notification: NotificationItem
-	onSelect?: () => void
+	onSelect?: (event: MouseEvent<HTMLAnchorElement>) => void
 	variant?: 'page' | 'menu'
 	isPopup?: boolean
 }

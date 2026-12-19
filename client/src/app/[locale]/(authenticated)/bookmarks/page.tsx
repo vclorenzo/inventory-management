@@ -1,10 +1,10 @@
 'use client'
 
-import AddBookmarkButton from '@/components/AddBookmarkButton'
-import Header from '@/components/Header'
+import AddBookmarkButton from '@/components/products/AddBookmarkButton'
+import Header from '@/components/layout/Header'
 import { CircularProgress } from '@mui/material'
 import Image from 'next/image'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 import { useState } from 'react'
 import { useGetBookmarksQuery } from '@/state/internal/bookmarksApi'
 import { Product } from '@/types/pages/Products'

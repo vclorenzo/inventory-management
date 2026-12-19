@@ -2,7 +2,7 @@
 
 import { roleOptions } from '@/app/[locale]/(authenticated)/constants/User'
 import PasswordInput from '@/components/auth/password-input'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 import { buildSignupFormFields } from '@/constants/SignupForm'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import {

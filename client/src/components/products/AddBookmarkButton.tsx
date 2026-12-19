@@ -1,7 +1,7 @@
 'use client'
 
 import { useMe } from '@/hooks/useMe'
-import { useToast } from '@/components/ToastProvider'
+import { useToast } from '@/components/providers/ToastProvider'
 import {
 	useAddBookmarkMutation,
 	useGetBookmarksQuery,

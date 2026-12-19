@@ -3,8 +3,8 @@
 import React, { useEffect } from "react";
 import { useMe } from "@/hooks/useMe";
 import { useAppSelector } from "@/state/redux";
-import Navbar from "@/components/Navbar";
-import Sidebar from "@/components/Sidebar";
+import Navbar from "@/components/layout/Navbar";
+import Sidebar from "@/components/layout/Sidebar";
 import { CircularProgress } from "@mui/material";
 import { useLocalePath } from "@/hooks/useLocalePath";
 

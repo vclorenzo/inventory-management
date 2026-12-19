@@ -1,6 +1,6 @@
 'use client'
 
-import ProductsCatalog from '@/components/ProductsCatalog'
+import ProductsCatalog from '@/components/products/ProductsCatalog'
 import { useMe } from '@/hooks/useMe'
 
 function Marketplace() {

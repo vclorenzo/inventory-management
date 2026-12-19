@@ -1,6 +1,7 @@
 'use client'
 
-import Header from '@/components/Header'
+import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal'
+import Header from '@/components/layout/Header'
 import { useCart } from '@/hooks/useCart'
 import { CartGroup, CartItem } from '@/types/pages/Cart'
 import { saveCheckoutSelectedIds } from '@/utils/checkout'
@@ -88,8 +89,18 @@ const Cart = () => {
 		await updateCartItem({ id: item.id, quantity: nextQty })
 	}
 
-	const handleRemoveItem = async (id: string) => {
-		await removeCartItem(id)
+	const [deletingItem, setDeletingItem] = useState<CartItem | null>(null)
+	const [deleteError, setDeleteError] = useState<string | null>(null)
+
+	const handleConfirmRemoveItem = async () => {
+		if (!deletingItem) return
+		setDeleteError(null)
+		try {
+			await removeCartItem(deletingItem.id).unwrap()
+			setDeletingItem(null)
+		} catch {
+			setDeleteError('Could not remove this item from your cart. Please try again.')
+		}
 	}
 
 	if (isLoading) {
@@ -119,7 +130,8 @@ const Cart = () => {
 			<Header name="Cart" />
 
 			<div className="table-surface">
-				<div className="table-surface-header grid grid-cols-[40px_minmax(0,1fr)_120px_140px_120px_100px] items-center gap-4 px-4 py-3 text-sm font-medium text-gray-800">
+				<div className="min-w-[820px]">
+					<div className="table-surface-header grid grid-cols-[40px_minmax(0,1fr)_120px_140px_120px_100px] items-center gap-4 px-4 py-3 text-sm font-medium text-gray-800">
 					<label className="flex cursor-pointer items-center justify-center">
 						<input
 							type="checkbox"
@@ -242,7 +254,10 @@ const Cart = () => {
 										<div className="mt-8 flex flex-col items-center gap-2 text-sm">
 											<button
 												type="button"
-												onClick={() => handleRemoveItem(item.id)}
+												onClick={() => {
+													setDeleteError(null)
+													setDeletingItem(item)
+												}}
 												disabled={isRemoving || isUpdating}
 												className="hover:text-primary text-gray-600 transition-colors disabled:opacity-50"
 											>
@@ -255,6 +270,7 @@ const Cart = () => {
 						</div>
 					))
 				)}
+				</div>
 			</div>
 			<button
 				type="submit"
@@ -264,6 +280,19 @@ const Cart = () => {
 			>
 				Checkout
 			</button>
+
+			<ConfirmDeleteModal
+				isOpen={deletingItem !== null}
+				title="Remove Cart Item"
+				message={`Are you sure you want to remove "${deletingItem?.name ?? 'this item'}" from your cart?`}
+				isDeleting={isRemoving}
+				error={deleteError}
+				onClose={() => {
+					setDeletingItem(null)
+					setDeleteError(null)
+				}}
+				onConfirm={handleConfirmRemoveItem}
+			/>
 		</div>
 	)
 }

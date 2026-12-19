@@ -1,6 +1,6 @@
 "use client";
-import Cards from "@/components/Cards";
-import Header from "@/components/Header";
+import Cards from "@/components/products/Cards";
+import Header from "@/components/layout/Header";
 import { useGetAuctionsQuery } from "@/state/internal/auctionsApi";
 import { useGetProductsQuery } from "@/state/internal/productsApi";
 import { ProductQueryParams } from "@/state/internal/productsApi";

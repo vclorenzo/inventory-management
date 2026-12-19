@@ -7,15 +7,15 @@ import { useSignOutMutation } from '@/state/internal/authApi'
 import { useAppDispatch, useAppSelector } from '@/state/redux'
 import { toggleDarkMode } from '@/utils/global'
 import { Bookmark, Gavel, Menu, Moon, ShoppingCart, Sun } from 'lucide-react'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import NotificationBell from '@/components/NotificationBell'
+import NotificationBell from '@/components/notifications/NotificationBell'
 import { useMe } from '@/hooks/useMe'
 import { useProfile } from '@/hooks/useProfile'
-import LanguageSwitcher from './LanguageSwitcher'
+import LanguageSwitcher from '@/components/i18n/LanguageSwitcher'
 
 const Navbar = () => {
 	const [isOpen, setIsOpen] = useState(false)
@@ -71,10 +71,11 @@ const Navbar = () => {
 							{' '}
 							<button
 								type="button"
+								aria-label={t('header.toggleSidebar')}
 								className="rounded-full bg-gray-100 px-3 py-3 hover:bg-blue-100"
 								onClick={toggleSidebar}
 							>
-								<Menu className="h-4 w-4" />
+								<Menu className="h-4 w-4" aria-hidden="true" />
 							</button>
 							<Link
 								href="/marketplace"
@@ -91,17 +92,38 @@ const Navbar = () => {
 						</>
 					)}
 				</div>
-				<div className="flex items-center justify-between gap-5">
-					<div className="hidden items-center justify-center gap-5 md:flex">
+				{!me && !isAuthPage ? (
+					<Link
+						href="/login"
+						className="rounded-lg border border-blue-500 px-4 py-2 text-blue-600 hover:bg-blue-50 md:hidden"
+					>
+						Login
+					</Link>
+				) : null}
+				<div className="hidden items-center justify-between gap-5 md:flex">
+					<div className="flex items-center justify-center gap-5">
 						<div>
 							<button
 								type="button"
+								aria-label={
+									isDarkMode
+										? t('header.switchToLightMode')
+										: t('header.switchToDarkMode')
+								}
 								onClick={() => toggleDarkMode(dispatch, isDarkMode)}
 							>
 								{isDarkMode ? (
-									<Sun className="cursor-pointer text-gray-500" size={24} />
+									<Sun
+										className="cursor-pointer text-gray-500"
+										size={24}
+										aria-hidden="true"
+									/>
 								) : (
-									<Moon className="cursor-pointer text-gray-500" size={24} />
+									<Moon
+										className="cursor-pointer text-gray-500"
+										size={24}
+										aria-hidden="true"
+									/>
 								)}
 							</button>
 						</div>
@@ -198,20 +220,29 @@ const Navbar = () => {
 					</div>
 					{me ? (
 						<div>
-							<Link href={'/bookmarks'}>
-								<Bookmark className="cursor-pointer text-gray-500" size={24} />
+							<Link href={'/bookmarks'} aria-label={t('header.bookmarks')}>
+								<Bookmark
+									className="cursor-pointer text-gray-500"
+									size={24}
+									aria-hidden="true"
+								/>
 							</Link>
 						</div>
 					) : undefined}
 					{me ? (
 						<>
-							<Link href={'/bids'}>
-								<Gavel className="cursor-pointer text-gray-500" size={24} />
+							<Link href={'/bids'} aria-label={t('header.bids')}>
+								<Gavel
+									className="cursor-pointer text-gray-500"
+									size={24}
+									aria-hidden="true"
+								/>
 							</Link>
-							<Link href={'/cart'}>
+							<Link href={'/cart'} aria-label={t('header.cart')}>
 								<ShoppingCart
 									className="cursor-pointer text-gray-500"
 									size={24}
+									aria-hidden="true"
 								/>
 							</Link>
 						</>

@@ -1,12 +1,12 @@
 'use client'
 
-import BiddingCountdown from '@/components/BiddingCountdown'
-import Header from '@/components/Header'
+import BiddingCountdown from '@/components/products/BiddingCountdown'
+import Header from '@/components/layout/Header'
 import { useBids } from '@/hooks/useBids'
 import { CircularProgress } from '@mui/material'
 import Image from 'next/image'
 import { getProductImageSrc } from '@/utils/productImage'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 
 const formatPrice = (amount: number, currency: string) =>
 	`${currency}${amount.toLocaleString('en-PH')}`
@@ -41,7 +41,8 @@ function Bids() {
 			<Header name="Bids" />
 
 			<div className="table-surface">
-				<div className="table-surface-header grid grid-cols-[minmax(0,1fr)_140px_140px_160px] items-center gap-4 px-4 py-3 text-sm font-medium text-gray-800">
+				<div className="min-w-[720px]">
+					<div className="table-surface-header grid grid-cols-[minmax(0,1fr)_140px_140px_160px] items-center gap-4 px-4 py-3 text-sm font-medium text-gray-800">
 					<span>Product</span>
 					<span className="text-center">Starting Price</span>
 					<span className="text-center">Your Bid</span>
@@ -116,6 +117,7 @@ function Bids() {
 						</div>
 					))
 				)}
+				</div>
 			</div>
 		</div>
 	)

@@ -1,5 +1,5 @@
 'use client'
-import { ToastProvider } from '@/components/ToastProvider'
+import { ToastProvider } from '@/components/providers/ToastProvider'
 import StoreProvider, { useAppSelector } from '@/state/redux'
 import React, { useEffect } from 'react'
 

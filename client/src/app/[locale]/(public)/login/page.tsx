@@ -2,7 +2,7 @@
 
 import GoogleSignInButton from '@/components/auth/google-sign-in-button'
 import PasswordInput from '@/components/auth/password-input'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 import { buildLoginFormFields } from '@/constants/LoginForm'
 import { validatePassword } from '@/constants/PasswordPolicy'
 import { useLocalePath } from '@/hooks/useLocalePath'

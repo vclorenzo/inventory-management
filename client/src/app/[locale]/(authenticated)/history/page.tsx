@@ -1,9 +1,9 @@
 'use client'
 
-import BidsHistory from '@/components/BidsHistory'
-import Header from '@/components/Header'
-import PurchasesHistory from '@/components/PurchasesHistory'
-import Tabs from '@/components/Tabs'
+import BidsHistory from '@/components/history/BidsHistory'
+import Header from '@/components/layout/Header'
+import PurchasesHistory from '@/components/history/PurchasesHistory'
+import Tabs from '@/components/ui/Tabs'
 
 export default function History() {
 	return (

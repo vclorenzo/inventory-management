@@ -5,7 +5,7 @@ import { formatPeso } from '@/utils/priceFormatter'
 import { getProductImageSrc } from '@/utils/productImage'
 import { Rating } from '@mui/material'
 import Image from 'next/image'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 
 type CatalogItem = Product | Auction
 

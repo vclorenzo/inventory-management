@@ -1,6 +1,12 @@
 {
   "header": {
+    "marketplace": "Mercado",
     "auctions": "Subastas",
-    "marketplace": "Mercado"
+    "toggleSidebar": "Alternar barra lateral",
+    "switchToLightMode": "Cambiar a modo claro",
+    "switchToDarkMode": "Cambiar a modo oscuro",
+    "bookmarks": "Marcadores",
+    "bids": "Pujas",
+    "cart": "Carrito"
   }
 }

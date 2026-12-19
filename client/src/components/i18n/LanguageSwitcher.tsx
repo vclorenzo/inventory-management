@@ -2,7 +2,7 @@
 
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { withLocale } from '@/utils/localePath'
-import i18nConfig from '../../i18nConfig'
+import i18nConfig from '../../../i18nConfig'
 
 const languageLabels: Record<string, string> = {
 	en: 'English',

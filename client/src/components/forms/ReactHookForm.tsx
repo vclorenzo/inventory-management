@@ -7,7 +7,7 @@ import type {
   RegisterOptions,
   UseFormReturn,
 } from "react-hook-form";
-import Link from "@/components/LocalizedLink";
+import Link from "@/components/i18n/LocalizedLink";
 
 export type SubmitPlacement = "left" | "center" | "right";
 

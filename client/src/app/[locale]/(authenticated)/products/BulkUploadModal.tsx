@@ -259,14 +259,16 @@ function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProps) {
 						</li>
 					</ul>
 
-					<button
-						type="button"
-						onClick={handleUpload}
-						disabled={!file || isUploading}
-						className="flex w-full items-center justify-center rounded bg-blue-500 px-4 py-2 font-bold text-gray-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-					>
-						{isUploading ? 'Uploading...' : 'Upload products'}
-					</button>
+					<div className="modal-actions">
+						<button
+							type="button"
+							onClick={handleUpload}
+							disabled={!file || isUploading}
+							className="modal-btn-primary"
+						>
+							{isUploading ? 'Uploading...' : 'Upload products'}
+						</button>
+					</div>
 
 					{createdCount !== null ? (
 						<p

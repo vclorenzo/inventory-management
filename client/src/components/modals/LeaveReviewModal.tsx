@@ -251,19 +251,19 @@ export default function LeaveReviewModal({
 						)}
 					</div>
 
-					<footer className="flex justify-end gap-2 table-surface-footer px-4 py-3">
+					<footer className="flex items-center justify-end gap-2 table-surface-footer px-4 py-3">
 						<button
 							type="button"
 							onClick={onClose}
 							disabled={isSubmitting}
-							className="rounded border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+							className="modal-btn-secondary"
 						>
 							Cancel
 						</button>
 						<button
 							type="submit"
 							disabled={!canSubmit || isSubmitting}
-							className="rounded border border-blue-500 bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+							className="modal-btn-primary"
 						>
 							{isSubmitting ? 'Submitting…' : 'Submit review'}
 						</button>
