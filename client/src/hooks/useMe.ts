@@ -4,7 +4,7 @@ export const useMe = () => {
 	const query = useMeQuery();
 
 	return {
-		me: query.data ?? null,
+		me: query.isError ? null : (query.data ?? null),
 		isLoading: query.isLoading,
 		error: query.error,
 	};
