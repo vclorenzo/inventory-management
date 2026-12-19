@@ -1,6 +1,6 @@
 'use client'
 
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 
 export type BreadcrumbItem = {
 	label: string

@@ -1,7 +1,7 @@
 'use client'
 
-import Header from '@/components/Header'
-import NotificationListItem from '@/components/NotificationListItem'
+import Header from '@/components/layout/Header'
+import NotificationListItem from '@/components/notifications/NotificationListItem'
 import {
 	useGetNotificationsQuery,
 	useMarkAllNotificationsReadMutation,

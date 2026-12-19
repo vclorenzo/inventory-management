@@ -6,7 +6,7 @@ import { formatEndedAt } from '@/utils/dateFormatter'
 import { CircularProgress } from '@mui/material'
 import Image from 'next/image'
 import { getProductImageSrc } from '@/utils/productImage'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 
 const formatPrice = (amount: number, currency: string) =>
 	`${currency}${amount.toLocaleString('en-PH')}`

@@ -1,6 +1,12 @@
 {
   "header": {
+    "marketplace": "Marketplace",
     "auctions": "Auctions",
-    "marketplace": "Marketplace"
+    "toggleSidebar": "Toggle sidebar",
+    "switchToLightMode": "Switch to light mode",
+    "switchToDarkMode": "Switch to dark mode",
+    "bookmarks": "Bookmarks",
+    "bids": "Bids",
+    "cart": "Cart"
   }
 }

@@ -1,8 +1,8 @@
 'use client'
 
-import Header from '@/components/Header'
+import Header from '@/components/layout/Header'
 import ReactHookForm from '@/components/forms/ReactHookForm'
-import SectionCard from '@/components/SectionCard'
+import SectionCard from '@/components/ui/SectionCard'
 import { buildProfileDetailsFields } from '@/constants/ProfileForm'
 import { useMe } from '@/hooks/useMe'
 import { useProfile } from '@/hooks/useProfile'

@@ -1,6 +1,6 @@
 import ReactHookForm from '@/components/forms/ReactHookForm'
 import ImageUpload from '@/components/forms/ImageUpload'
-import Header from '@/components/Header'
+import Header from '@/components/layout/Header'
 import { buildProductFormFields } from '@/constants/ProductForm'
 import { PRODUCT_STATUS } from '@/constants/productStatus'
 import { ReusableFieldConfig } from '@/types/components/ReactHookForm'
@@ -218,7 +218,7 @@ const ProductModal = ({
 					form={form}
 					fields={fields}
 					onSubmit={onSubmit}
-					submitLabel="Save"
+					showSubmit={false}
 					isSubmitting={isProductLoading || isUploading}
 					className="flex flex-col gap-4"
 				>
@@ -405,6 +405,24 @@ const ProductModal = ({
 								{submitError}
 							</div>
 						) : null}
+					</div>
+
+					<div className="modal-actions">
+						<button
+							type="button"
+							onClick={onClose}
+							disabled={isProductLoading || isUploading}
+							className="modal-btn-secondary"
+						>
+							Cancel
+						</button>
+						<button
+							type="submit"
+							disabled={isProductLoading || isUploading}
+							className="modal-btn-primary"
+						>
+							Save
+						</button>
 					</div>
 				</ReactHookForm>
 			</div>

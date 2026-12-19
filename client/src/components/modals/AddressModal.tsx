@@ -348,22 +348,19 @@ const AddressModal = ({
             Set as Default Address
           </label>
 
-          <div className="mt-2 flex items-center justify-end gap-4">
+          <div className="modal-actions">
             <button
               type="button"
               onClick={onClose}
-              className="text-sm text-gray-500 hover:text-gray-700"
+              disabled={isSubmitting}
+              className="modal-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`rounded px-5 py-2 text-sm font-medium text-white ${
-                isSubmitting
-                  ? "cursor-not-allowed bg-blue-300"
-                  : "bg-blue-500 hover:bg-blue-700"
-              }`}
+              className="modal-btn-primary"
             >
               Submit
             </button>

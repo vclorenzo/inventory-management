@@ -1,5 +1,5 @@
 "use client";
-import Header from "@/components/Header";
+import Header from "@/components/layout/Header";
 import { useUsers } from "@/hooks/useUsers";
 import { CircularProgress } from "@mui/material";
 

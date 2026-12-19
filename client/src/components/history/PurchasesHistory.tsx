@@ -1,6 +1,6 @@
 'use client'
 
-import LeaveReviewModal from '@/components/LeaveReviewModal'
+import LeaveReviewModal from '@/components/modals/LeaveReviewModal'
 import { useCreateOrderReviewMutation } from '@/state/internal/reviewsApi'
 import { PurchaseOrderGroup } from '@/types/pages/Checkout'
 import { CreateOrderReviewRequest } from '@/types/pages/Reviews'
@@ -8,7 +8,7 @@ import { formatPurchasePrice, groupPurchasesByOrder } from '@/utils/purchases'
 import { CircularProgress } from '@mui/material'
 import Image from 'next/image'
 import { getProductImageSrc } from '@/utils/productImage'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 import { useMemo, useState } from 'react'
 import { useGetPurchasesQuery } from '@/state/internal/purchasesApi'
 

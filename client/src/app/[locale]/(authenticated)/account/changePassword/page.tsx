@@ -1,8 +1,8 @@
 'use client'
 
 import ReactHookForm from '@/components/forms/ReactHookForm'
-import Header from '@/components/Header'
-import SectionCard from '@/components/SectionCard'
+import Header from '@/components/layout/Header'
+import SectionCard from '@/components/ui/SectionCard'
 import {
 	buildChangePasswordFields,
 	buildSetPasswordFields,

@@ -1,5 +1,5 @@
 import ReactHookForm from '@/components/forms/ReactHookForm'
-import Header from '@/components/Header'
+import Header from '@/components/layout/Header'
 import { AUCTION_STATUS } from '@/constants/auctionStatus'
 import { buildAuctionFormFields } from '@/constants/ProductForm'
 import { ReusableFieldConfig } from '@/types/components/ReactHookForm'
@@ -204,7 +204,7 @@ const AuctionModal = ({
 					form={form}
 					fields={fields}
 					onSubmit={onSubmit}
-					submitLabel="Save"
+					showSubmit={false}
 					isSubmitting={isAuctionLoading}
 					className="flex flex-col gap-4"
 				>
@@ -377,6 +377,24 @@ const AuctionModal = ({
 								{submitError}
 							</div>
 						) : null}
+					</div>
+
+					<div className="modal-actions">
+						<button
+							type="button"
+							onClick={onClose}
+							disabled={isAuctionLoading}
+							className="modal-btn-secondary"
+						>
+							Cancel
+						</button>
+						<button
+							type="submit"
+							disabled={isAuctionLoading}
+							className="modal-btn-primary"
+						>
+							Save
+						</button>
 					</div>
 				</ReactHookForm>
 			</div>

@@ -1,7 +1,7 @@
 'use client'
 
-import AddressManager from '@/components/AddressManager'
-import Header from '@/components/Header'
+import AddressManager from '@/components/addresses/AddressManager'
+import Header from '@/components/layout/Header'
 import { useMe } from '@/hooks/useMe'
 import { useProfile } from '@/hooks/useProfile'
 import { CircularProgress } from '@mui/material'

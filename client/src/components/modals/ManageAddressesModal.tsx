@@ -1,6 +1,6 @@
 'use client'
 
-import AddressManager from '@/components/AddressManager'
+import AddressManager from '@/components/addresses/AddressManager'
 import type { Address } from '@/types/pages/Profile'
 import { X } from 'lucide-react'
 

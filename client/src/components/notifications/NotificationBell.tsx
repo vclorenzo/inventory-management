@@ -1,12 +1,12 @@
 'use client'
 
-import NotificationPopup from '@/components/NotificationPopup'
+import NotificationPopup from '@/components/notifications/NotificationPopup'
 import { useNotificationUpdates } from '@/hooks/useNotificationUpdates'
 import { useGetNotificationsQuery } from '@/state/internal/notificationsApi'
 import { useAppSelector } from '@/state/redux'
 import { NotificationItem } from '@/types/pages/Notifications'
 import { Bell } from 'lucide-react'
-import Link from '@/components/LocalizedLink'
+import Link from '@/components/i18n/LocalizedLink'
 import { useCallback, useState } from 'react'
 
 function NotificationBell() {

@@ -1,10 +1,10 @@
 "use client";
 
-import { Auction, AuctionFormValues } from "@/types/pages/Auctions";
+import { Product, ProductFormValues } from "@/types/pages/Products";
 import {
-  useDeleteAuctionMutation,
-  useUpdateAuctionMutation,
-} from "@/state/internal/auctionsApi";
+  useDeleteProductMutation,
+  useUpdateProductMutation,
+} from "@/state/internal/productsApi";
 import {
   ChevronDown,
   ChevronLeft,
@@ -13,26 +13,27 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import Link from "@/components/LocalizedLink";
+import Link from "@/components/i18n/LocalizedLink";
 import { useEffect, useMemo, useRef, useState } from "react";
-import AuctionModal from "@/app/[locale]/(authenticated)/products/AuctionModal";
-import { auctionToFormValues } from "@/utils/auctionForm";
+import ConfirmDeleteModal from "@/components/modals/ConfirmDeleteModal";
+import ProductModal from "@/app/[locale]/(authenticated)/products/ProductModal";
+import { productToFormValues } from "@/utils/productForm";
 import {
-  AUCTION_STATUS,
-  auctionStatusLabel,
-  auctionStatusTone,
-  type AuctionStatus,
-} from "@/constants/auctionStatus";
+  PRODUCT_STATUS,
+  productStatusLabel,
+  productStatusTone,
+  type ProductStatus,
+} from "@/constants/productStatus";
 
-export type AuctionTableSortKey =
+export type ProductTableSortKey =
   | "productId"
   | "name"
   | "productCategory"
   | "brand"
   | "condition"
   | "price"
-  | "bidCount"
-  | "biddingEndsAt"
+  | "rating"
+  | "stockQuantity"
   | "status"
   | "description";
 
@@ -43,7 +44,7 @@ type PageSizeOption = 5 | 10 | 15;
 const PAGE_SIZE_OPTIONS: PageSizeOption[] = [5, 10, 15];
 
 const COLUMNS: {
-  key: AuctionTableSortKey;
+  key: ProductTableSortKey;
   label: string;
   align?: "right";
 }[] = [
@@ -52,31 +53,28 @@ const COLUMNS: {
   { key: "brand", label: "Brand" },
   { key: "condition", label: "Condition" },
   { key: "price", label: "Price", align: "right" },
-  { key: "bidCount", label: "Bids", align: "right" },
-  { key: "biddingEndsAt", label: "Ends" },
+  { key: "rating", label: "Rating", align: "right" },
+  { key: "stockQuantity", label: "Stock", align: "right" },
   { key: "status", label: "Status" },
   { key: "description", label: "Description" },
 ];
 
-function getSortValue(
-  p: Auction,
-  key: AuctionTableSortKey,
-): string | number {
+function getSortValue(p: Product, key: ProductTableSortKey): string | number {
   switch (key) {
     case "price":
-    case "bidCount":
+    case "stockQuantity":
       return p[key];
-    case "biddingEndsAt":
-      return new Date(p.biddingEndsAt).getTime();
+    case "rating":
+      return p.rating ?? 0;
     default:
       return String(p[key] ?? "");
   }
 }
 
-function compareAuctions(
-  a: Auction,
-  b: Auction,
-  key: AuctionTableSortKey,
+function compareProducts(
+  a: Product,
+  b: Product,
+  key: ProductTableSortKey,
   dir: SortDir,
 ): number {
   const va = getSortValue(a, key);
@@ -94,51 +92,51 @@ function compareAuctions(
 }
 
 /** Matches product detail page status chips for consistency. */
-function statusTone(status: AuctionStatus) {
-  return auctionStatusTone(status);
+function statusTone(status: ProductStatus) {
+  return productStatusTone(status);
 }
 
-export type AuctionsDataTableProps = {
-  auctions: Auction[];
+export type ProductsDataTableProps = {
+  products: Product[];
 };
 
-export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
+export function ProductsDataTable({ products }: ProductsDataTableProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingAuction, setEditingAuction] = useState<Auction | null>(null);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<PageSizeOption>(5);
-  const [sortKey, setSortKey] = useState<AuctionTableSortKey>("name");
+  const [sortKey, setSortKey] = useState<ProductTableSortKey>("name");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
-  const [deleteAuction, { isLoading: isDeleteLoading }] =
-    useDeleteAuctionMutation();
-  const [updateAuction, updateAuctionState] = useUpdateAuctionMutation();
+  const [deleteProduct, { isLoading: isDeleteLoading }] =
+    useDeleteProductMutation();
+  const [updateProduct, updateProductState] = useUpdateProductMutation();
 
   const modalDefaultValues = useMemo(
-    () => (editingAuction ? auctionToFormValues(editingAuction) : undefined),
-    [editingAuction],
+    () => (editingProduct ? productToFormValues(editingProduct) : undefined),
+    [editingProduct],
   );
 
-  async function handleUpdateAuction(auctionData: AuctionFormValues) {
-    if (!editingAuction) return;
+  async function handleUpdateProduct(productData: ProductFormValues) {
+    if (!editingProduct) return;
     try {
-      await updateAuction({
-        productId: editingAuction.productId,
-        ...auctionData,
+      await updateProduct({
+        productId: editingProduct.productId,
+        ...productData,
       }).unwrap();
       setIsModalOpen(false);
-      setEditingAuction(null);
+      setEditingProduct(null);
     } catch {
-      window.alert("Could not update this auction. Please try again.");
+      window.alert("Could not update this product. Please try again.");
     }
   }
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const selectAllRef = useRef<HTMLInputElement>(null);
 
   const sorted = useMemo(() => {
-    const copy = [...auctions];
-    copy.sort((a, b) => compareAuctions(a, b, sortKey, sortDir));
+    const copy = [...products];
+    copy.sort((a, b) => compareProducts(a, b, sortKey, sortDir));
     return copy;
-  }, [auctions, sortKey, sortDir]);
+  }, [products, sortKey, sortDir]);
 
   const total = sorted.length;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -153,7 +151,7 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
   }, [sorted, page, pageSize]);
 
   useEffect(() => {
-    const valid = new Set(auctions.map((p) => p.productId));
+    const valid = new Set(products.map((p) => p.productId));
     setSelectedIds((prev) => {
       let pruned = false;
       const next = new Set<string>();
@@ -163,7 +161,7 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
       });
       return pruned ? next : prev;
     });
-  }, [auctions]);
+  }, [products]);
 
   const selectedOnListCount = useMemo(() => {
     let n = 0;
@@ -183,7 +181,7 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
   const rangeStart = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const rangeEnd = total === 0 ? 0 : Math.min(page * pageSize, total);
 
-  function handleSortClick(key: AuctionTableSortKey) {
+  function handleSortClick(key: ProductTableSortKey) {
     if (key === sortKey) {
       setSortDir((d) => (d === "asc" ? "desc" : "asc"));
     } else {
@@ -199,25 +197,29 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
   }
 
   function ariaSortFor(
-    key: AuctionTableSortKey,
+    key: ProductTableSortKey,
   ): "ascending" | "descending" | "none" {
     if (key !== sortKey) return "none";
     return sortDir === "asc" ? "ascending" : "descending";
   }
 
-  async function handleDeleteRow(p: Auction) {
-    const ok = window.confirm(`Delete "${p.name}"? This cannot be undone.`);
-    if (!ok) return;
+  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  async function handleConfirmDelete() {
+    if (!deletingProduct) return;
+    setDeleteError(null);
     try {
-      await deleteAuction(p.productId).unwrap();
+      await deleteProduct(deletingProduct.productId).unwrap();
       setSelectedIds((prev) => {
-        if (!prev.has(p.productId)) return prev;
+        if (!prev.has(deletingProduct.productId)) return prev;
         const next = new Set(prev);
-        next.delete(p.productId);
+        next.delete(deletingProduct.productId);
         return next;
       });
+      setDeletingProduct(null);
     } catch {
-      window.alert("Could not delete this auction. Please try again.");
+      setDeleteError("Could not delete this product. Please try again.");
     }
   }
 
@@ -260,8 +262,8 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
                     checked={allOnListSelected}
                     onChange={handleToggleSelectAll}
                     disabled={sorted.length === 0}
-                    aria-label="Select all auctions"
-                    title="Select all auctions"
+                    aria-label="Select all products"
+                    title="Select all products"
                   />
                 </th>
                 {COLUMNS.map((col) => (
@@ -317,7 +319,7 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
                     colSpan={COLUMNS.length + 2}
                     className="px-3 py-8 text-center text-gray-500"
                   >
-                    No auctions to display.
+                    No products to display.
                   </td>
                 </tr>
               ) : (
@@ -343,7 +345,7 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
                     </td>
                     <td className="max-w-[10rem] truncate px-3 py-2 text-gray-800">
                       <Link
-                        href={`/auctions/${p.productId}`}
+                        href={`/products/${p.productId}`}
                         className="text-blue-600 hover:underline"
                       >
                         {p.name}
@@ -362,19 +364,19 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
                       {p.price}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-800">
-                      {p.bidCount}
+                      {p.rating}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2 text-gray-800">
-                      {new Date(p.biddingEndsAt).toLocaleString()}
+                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-gray-800">
+                      {p.stockQuantity}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2">
                       <span
                         className={`inline-flex max-w-full items-center truncate rounded-full px-3 py-1 text-xs font-medium ring-1 ${statusTone(
                           p.status,
                         )}`}
-                        title={auctionStatusLabel(p.status)}
+                        title={productStatusLabel(p.status)}
                       >
-                        {auctionStatusLabel(p.status)}
+                        {productStatusLabel(p.status)}
                       </span>
                     </td>
                     <td
@@ -390,9 +392,9 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
                           className="inline-flex h-9 w-9 items-center justify-center rounded-full text-blue-600 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 disabled:pointer-events-none disabled:opacity-40"
                           aria-label={`Edit ${p.name}`}
                           title="Edit"
-                          disabled={updateAuctionState.isLoading}
+                          disabled={updateProductState.isLoading}
                           onClick={() => {
-                            setEditingAuction(p);
+                            setEditingProduct(p);
                             setIsModalOpen(true);
                           }}
                         >
@@ -403,8 +405,11 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
                           className="inline-flex h-9 w-9 items-center justify-center rounded-full text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 disabled:pointer-events-none disabled:opacity-40"
                           aria-label={`Delete ${p.name}`}
                           title="Delete"
-                          disabled={isDeleteLoading || p.status !== AUCTION_STATUS.Unlisted}
-                          onClick={() => void handleDeleteRow(p)}
+                          disabled={isDeleteLoading || p.status !== PRODUCT_STATUS.Unlisted}
+                          onClick={() => {
+                            setDeleteError(null);
+                            setDeletingProduct(p);
+                          }}
                         >
                           <Trash2 className="h-4 w-4" aria-hidden />
                         </button>
@@ -470,15 +475,27 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
           </div>
         </div>
       </div>
-      <AuctionModal
+      <ProductModal
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
-          setEditingAuction(null);
+          setEditingProduct(null);
         }}
-        onSend={handleUpdateAuction}
-        isAuctionLoading={updateAuctionState.isLoading}
+        onSend={handleUpdateProduct}
+        isProductLoading={updateProductState.isLoading}
         defaultValues={modalDefaultValues}
+      />
+      <ConfirmDeleteModal
+        isOpen={deletingProduct !== null}
+        title="Delete Product"
+        message={`Are you sure you want to delete "${deletingProduct?.name ?? ""}"? This action cannot be undone.`}
+        isDeleting={isDeleteLoading}
+        error={deleteError}
+        onClose={() => {
+          setDeletingProduct(null);
+          setDeleteError(null);
+        }}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

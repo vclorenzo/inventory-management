@@ -1,8 +1,9 @@
 'use client'
 
-import AddressLine from '@/components/AddressLine'
-import AddressModal from '@/components/AddressModal'
-import SectionCard from '@/components/SectionCard'
+import AddressLine from '@/components/addresses/AddressLine'
+import AddressModal from '@/components/modals/AddressModal'
+import ConfirmDeleteModal from '@/components/modals/ConfirmDeleteModal'
+import SectionCard from '@/components/ui/SectionCard'
 import {
 	useCreateAddressMutation,
 	useDeleteAddressMutation,
@@ -73,10 +74,21 @@ const AddressManager = ({
 		closeAddressModal()
 	}
 
-	const handleDeleteAddress = async (addressId: string) => {
-		const confirmed = window.confirm('Delete this address?')
-		if (!confirmed) return
-		await deleteAddress({ userId, addressId })
+	const [deletingAddress, setDeletingAddress] = useState<Address | null>(null)
+	const [deleteError, setDeleteError] = useState<string | null>(null)
+
+	const handleConfirmDeleteAddress = async () => {
+		if (!deletingAddress) return
+		setDeleteError(null)
+		try {
+			await deleteAddress({
+				userId,
+				addressId: deletingAddress.addressId,
+			}).unwrap()
+			setDeletingAddress(null)
+		} catch {
+			setDeleteError('Could not delete this address. Please try again.')
+		}
 	}
 
 	return (
@@ -145,7 +157,10 @@ const AddressManager = ({
 										</button>
 										<button
 											type="button"
-											onClick={() => handleDeleteAddress(address.addressId)}
+											onClick={() => {
+												setDeleteError(null)
+												setDeletingAddress(address)
+											}}
 											disabled={isBusy}
 											className="rounded p-1.5 text-gray-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
 											aria-label={`Delete ${address.label}`}
@@ -166,6 +181,19 @@ const AddressManager = ({
 				isSubmitting={isBusy}
 				initialValues={editingAddress}
 				defaultRecipient={defaultRecipient}
+			/>
+
+			<ConfirmDeleteModal
+				isOpen={deletingAddress !== null}
+				title="Delete Address"
+				message={`Are you sure you want to delete "${deletingAddress?.label ?? 'this address'}"? This action cannot be undone.`}
+				isDeleting={isDeleteLoading}
+				error={deleteError}
+				onClose={() => {
+					setDeletingAddress(null)
+					setDeleteError(null)
+				}}
+				onConfirm={handleConfirmDeleteAddress}
 			/>
 		</>
 	)

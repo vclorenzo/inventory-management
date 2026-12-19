@@ -179,19 +179,19 @@ function MakeOfferModal({
 						</p>
 					)}
 
-					<div className="mt-6 flex justify-end gap-2">
+					<div className="modal-actions mt-6">
 						<button
 							type="button"
 							onClick={onClose}
 							disabled={isSubmitting}
-							className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+							className="modal-btn-secondary"
 						>
 							Cancel
 						</button>
 						<button
 							type="submit"
 							disabled={isSubmitting}
-							className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+							className="modal-btn-primary"
 						>
 							{isSubmitting ? 'Confirming…' : 'Confirm'}
 						</button>
