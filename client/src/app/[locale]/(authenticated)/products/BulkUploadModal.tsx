@@ -179,7 +179,7 @@ function BulkUploadModal({ isOpen, onClose }: BulkUploadModalProps) {
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby={titleId}
-				className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-lg"
+				className="modal-surface max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl"
 				onClick={(event) => event.stopPropagation()}
 			>
 				<header className="flex items-center justify-between border-b border-gray-200 px-5 py-4">

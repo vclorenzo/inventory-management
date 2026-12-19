@@ -17,6 +17,7 @@ const PublicLayout = ({ children }: Props) => {
   const isSidebarCollapsed = useAppSelector(
     (state) => state.global.isSidebarCollapsed,
   );
+  const isDarkMode = useAppSelector((state) => state.global.isDarkMode);
   const { me, isLoading: isMeLoading } = useMe();
   const isAuthPage = pathname === "/login" || pathname === "/signup";
   const isMarketplaceRoute =
@@ -40,7 +41,11 @@ const PublicLayout = ({ children }: Props) => {
   if (me && isAuthPage) return null;
 
   return (
-    <div className="flex bg-gray-50 text-gray-900 w-full min-h-screen">
+    <div
+      className={`${
+        isDarkMode ? "dark" : "light"
+      } flex bg-gray-50 text-gray-900 w-full min-h-screen`}
+    >
       {shouldShowSidebar && <Sidebar />}
       <main
         className={`flex flex-col w-full h-full bg-gray-50 py-7 px-9 ${

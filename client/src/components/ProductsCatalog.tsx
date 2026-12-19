@@ -289,14 +289,14 @@ const ProductsCatalog = ({
         </label>
         <div className="relative mt-2">
           <SearchIcon
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b7280]"
             aria-hidden
           />
           <input
             id={`${fieldId}-search`}
             type="search"
             enterKeyHint="search"
-            className="form-control placeholder:text-gray-400 py-2.5 pl-9"
+            className="form-control py-2.5 pl-9"
             placeholder="Search products..."
             value={searchTerm}
             onChange={(e) => {
@@ -353,7 +353,7 @@ const ProductsCatalog = ({
                 <input
                   type="number"
                   min={0}
-                  className="form-control placeholder:text-gray-400"
+                  className="form-control"
                   placeholder="Min"
                   aria-label="Minimum price"
                   value={minPrice}
@@ -364,7 +364,7 @@ const ProductsCatalog = ({
                 <input
                   type="number"
                   min={0}
-                  className="form-control placeholder:text-gray-400"
+                  className="form-control"
                   placeholder="Max"
                   aria-label="Maximum price"
                   value={maxPrice}

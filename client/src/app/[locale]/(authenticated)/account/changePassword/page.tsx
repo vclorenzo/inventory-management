@@ -127,44 +127,28 @@ const ChangePassword = () => {
 		<div className="flex w-full flex-col items-center">
 			<div className="flex w-full max-w-2xl flex-col gap-4">
 				<Header name={needsInitialPassword ? 'Set Password' : 'Change Password'} />
-				<form
-					className="flex w-full flex-col gap-4"
-					onSubmit={form.handleSubmit(onSubmit)}
-				>
-					<SectionCard title="Password Details">
-						{formError ? (
-							<div className="mb-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600">
-								{formError}
-							</div>
-						) : null}
-						{formSuccess ? (
-							<div className="mb-4 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-sm text-green-700">
-								{formSuccess}
-							</div>
-						) : null}
-						<ReactHookForm
-							form={form}
-							fields={fields}
-							onSubmit={onSubmit}
-							renderAs="div"
-							showSubmit={false}
-							className="flex flex-col gap-4"
-						>
-							<PasswordRequirementsChecklist password={newPassword ?? ''} />
-						</ReactHookForm>
-					</SectionCard>
-					<button
-						type="submit"
-						disabled={isSubmitting}
-						className={`h-[50px] w-[150px] rounded px-4 py-2 ${
-							isSubmitting
-								? 'cursor-not-allowed bg-blue-300 text-white'
-								: 'bg-blue-500 text-white hover:bg-blue-700'
-						}`}
+				<SectionCard title="Password Details">
+					{formError ? (
+						<div className="mb-4 rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600">
+							{formError}
+						</div>
+					) : null}
+					{formSuccess ? (
+						<div className="mb-4 rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-sm text-green-700">
+							{formSuccess}
+						</div>
+					) : null}
+					<ReactHookForm
+						form={form}
+						fields={fields}
+						onSubmit={onSubmit}
+						submitLabel="Save"
+						isSubmitting={isSubmitting}
+						className="flex flex-col gap-4"
 					>
-						Save
-					</button>
-				</form>
+						<PasswordRequirementsChecklist password={newPassword ?? ''} />
+					</ReactHookForm>
+				</SectionCard>
 			</div>
 		</div>
 	)

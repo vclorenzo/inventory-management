@@ -76,7 +76,7 @@ const CardSalesSummary = () => {
 								</div>
 							</div>
 							<select
-								className="shadow-sm border border-gray-300 bg-white p-2 rounded shrink-0 max-w-full"
+								className="form-control w-auto shrink-0 max-w-full"
 								value={timeframe}
 								onChange={(e) => {
 									setTimeframe(e.target.value)

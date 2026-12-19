@@ -97,7 +97,7 @@ const CheckoutSuccess = ({
 													key={item.id}
 													className="flex gap-3"
 												>
-													<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[#ebebeb] bg-white">
+													<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-gray-200 bg-white">
 														<Image
 															src={getProductImageSrc(item.image)}
 															alt={item.title}
@@ -194,7 +194,7 @@ const CheckoutSuccess = ({
 									{formatPrice(order.shippingFee, currency)}
 								</span>
 							</div>
-							<div className="mt-3 flex justify-between border-t border-[#ebebeb] pt-3 text-base font-semibold text-gray-900">
+							<div className="mt-3 flex justify-between border-t border-gray-200 pt-3 text-base font-semibold text-gray-900">
 								<span>Total</span>
 								<span className="text-primary">
 									{formatPrice(order.total, currency)}
@@ -230,8 +230,8 @@ const SectionCard = ({
 	action?: React.ReactNode
 	children: React.ReactNode
 }) => (
-	<section className="rounded-sm border border-[#ebebeb] bg-white shadow-sm">
-		<div className="flex items-start justify-between gap-3 border-b border-[#ebebeb] bg-[#f5f5f5] px-4 py-3">
+	<section className="table-surface">
+		<div className="table-surface-header flex items-start justify-between gap-3 px-4 py-3">
 			<h2 className="text-sm font-semibold text-gray-800">{title}</h2>
 			{action}
 		</div>
@@ -371,7 +371,7 @@ const Checkout = () => {
 		return (
 			<div className="flex flex-col gap-4">
 				<Header name="Checkout" />
-				<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-[#ebebeb] bg-white">
+				<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-gray-200 bg-white">
 					<CircularProgress />
 				</div>
 			</div>
@@ -412,7 +412,7 @@ const Checkout = () => {
 
 									{group.items.map((item) => (
 										<div key={item.id} className="flex gap-3">
-											<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[#ebebeb] bg-white">
+											<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-gray-200 bg-white">
 												<Image
 													src={getProductImageSrc(item.image)}
 													alt={item.title}
@@ -441,7 +441,7 @@ const Checkout = () => {
 								</div>
 							))}
 
-							<div className="border-t border-[#ebebeb] pt-4 text-sm">
+							<div className="border-t border-gray-200 pt-4 text-sm">
 								<div className="flex justify-between text-gray-600">
 									<span>
 										Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
@@ -452,7 +452,7 @@ const Checkout = () => {
 									<span>Shipping</span>
 									<span>{formatPrice(SHIPPING_FEE, currency)}</span>
 								</div>
-								<div className="mt-3 flex justify-between border-t border-[#ebebeb] pt-3 text-base font-semibold text-gray-900">
+								<div className="mt-3 flex justify-between border-t border-gray-200 pt-3 text-base font-semibold text-gray-900">
 									<span>Total</span>
 									<span className="text-primary">
 										{formatPrice(total, currency)}
@@ -499,7 +499,7 @@ const Checkout = () => {
 											className={`flex cursor-pointer items-start gap-3 rounded-sm border p-3 transition-colors ${
 												isSelected
 													? 'border-blue-500 bg-blue-50'
-													: 'border-[#ebebeb] hover:border-gray-300'
+													: 'border-gray-200 hover:border-gray-300'
 											}`}
 										>
 											<input
@@ -534,7 +534,7 @@ const Checkout = () => {
 								})}
 							</fieldset>
 						) : (
-							<div className="rounded-sm border border-dashed border-[#ebebeb] bg-gray-50 p-6 text-center">
+							<div className="rounded-sm border border-dashed border-gray-200 bg-gray-50 p-6 text-center">
 								<p className="text-sm text-gray-600">
 									Add a delivery address to continue checkout.
 								</p>
@@ -558,7 +558,7 @@ const Checkout = () => {
 									className={`flex cursor-pointer items-start gap-3 rounded-sm border p-3 transition-colors ${
 										selectedPayment === method.value
 											? 'border-blue-500 bg-blue-50'
-											: 'border-[#ebebeb] hover:border-gray-300'
+											: 'border-gray-200 hover:border-gray-300'
 									}`}
 								>
 									<input

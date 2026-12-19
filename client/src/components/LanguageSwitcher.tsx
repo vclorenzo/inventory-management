@@ -40,6 +40,7 @@ export default function LanguageSwitcher({
 			aria-label="Language"
 			value={locale}
 			onChange={(event) => changeLanguage(event.target.value)}
+			className="form-control w-auto py-1.5"
 		>
 			{i18nConfig.locales.map((language) => (
 				<option key={language} value={language}>

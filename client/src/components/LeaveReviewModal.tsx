@@ -125,14 +125,14 @@ export default function LeaveReviewModal({
 	}
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+		<div className="modal-backdrop">
 			<div
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="leave-review-title"
-				className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-sm border border-[#ebebeb] bg-white shadow-lg"
+				className="modal-surface flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden"
 			>
-				<header className="flex items-center justify-between border-b border-[#ebebeb] px-4 py-3">
+				<header className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
 					<h2
 						id="leave-review-title"
 						className="text-base font-semibold text-gray-900"
@@ -179,7 +179,7 @@ export default function LeaveReviewModal({
 								}
 								rows={3}
 								placeholder="Share details about the seller..."
-								className="w-full resize-none rounded border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+								className="form-control resize-none"
 							/>
 						</section>
 
@@ -197,10 +197,10 @@ export default function LeaveReviewModal({
 							{productReviews.map((review) => (
 								<div
 									key={review.productId}
-									className="space-y-2 border-t border-[#ebebeb] pt-4 first:border-t-0 first:pt-0"
+									className="space-y-2 border-t border-gray-200 pt-4 first:border-t-0 first:pt-0"
 								>
 									<div className="flex gap-3">
-										<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-[#ebebeb] bg-white">
+										<div className="relative h-14 w-14 shrink-0 overflow-hidden border border-gray-200 bg-white">
 											<Image
 												src={getProductImageSrc(review.image)}
 												alt={review.productName}
@@ -238,7 +238,7 @@ export default function LeaveReviewModal({
 										}
 										rows={2}
 										placeholder="Optional comment about this product..."
-										className="w-full resize-none rounded border border-gray-300 px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+										className="form-control resize-none"
 									/>
 								</div>
 							))}
@@ -251,7 +251,7 @@ export default function LeaveReviewModal({
 						)}
 					</div>
 
-					<footer className="flex justify-end gap-2 border-t border-[#ebebeb] bg-[#fafafa] px-4 py-3">
+					<footer className="flex justify-end gap-2 table-surface-footer px-4 py-3">
 						<button
 							type="button"
 							onClick={onClose}
@@ -263,7 +263,7 @@ export default function LeaveReviewModal({
 						<button
 							type="submit"
 							disabled={!canSubmit || isSubmitting}
-							className="rounded border border-orange-500 bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+							className="rounded border border-blue-500 bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
 						>
 							{isSubmitting ? 'Submitting…' : 'Submit review'}
 						</button>

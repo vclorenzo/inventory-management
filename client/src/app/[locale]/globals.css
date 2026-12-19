@@ -44,8 +44,21 @@ body,
 
 @layer components {
 	.form-control {
-		@apply w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 shadow-sm;
-		@apply focus:border-gray-500 focus:outline-none focus:ring-1 focus:ring-gray-400;
+		color-scheme: light;
+		@apply w-full rounded-md border border-[#d1d5db] bg-[#ffffff] px-3 py-2 text-sm text-[#111827] shadow-sm transition-colors;
+		@apply placeholder:text-[#6b7280];
+		@apply hover:border-[#9ca3af];
+		@apply focus:border-[#3b82f6] focus:outline-none focus:ring-1 focus:ring-[#3b82f6];
+		@apply disabled:cursor-not-allowed disabled:bg-[#f3f4f6] disabled:text-[#6b7280];
+	}
+
+	select.form-control {
+		@apply cursor-pointer;
+	}
+
+	select.form-control option {
+		background-color: #ffffff;
+		color: #111827;
 	}
 
 	.form-section-label {
@@ -58,5 +71,25 @@ body,
 
 	.form-checkbox {
 		@apply h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500;
+	}
+
+	.table-surface {
+		@apply rounded-sm border border-gray-200 bg-white shadow-sm;
+	}
+
+	.table-surface-header {
+		@apply border-b border-gray-200 bg-gray-100;
+	}
+
+	.table-surface-footer {
+		@apply border-t border-gray-200 bg-gray-100;
+	}
+
+	.modal-backdrop {
+		@apply fixed inset-0 z-50 flex items-center justify-center bg-[#000000]/50 p-4;
+	}
+
+	.modal-surface {
+		@apply rounded-lg border border-gray-200 bg-white text-gray-900 shadow-xl;
 	}
 }
