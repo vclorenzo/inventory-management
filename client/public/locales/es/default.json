@@ -8,5 +8,17 @@
     "bookmarks": "Marcadores",
     "bids": "Pujas",
     "cart": "Carrito"
+  },
+  "sidebar": {
+    "closeSidebar": "Cerrar barra lateral",
+    "dashboard": "Panel",
+    "inventory": "Inventario",
+    "account": "Cuenta",
+    "profile": "Perfil",
+    "address": "Dirección",
+    "changePassword": "Cambiar contraseña",
+    "settings": "Configuración",
+    "shopping": "Compras",
+    "history": "Historial"
   }
 }

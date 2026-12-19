@@ -4,13 +4,38 @@ import {
 } from "@/types/pages/DashboardMetrics";
 import { NewProduct, Product } from "@/types/pages/Products";
 import { User } from "@/types/pages/User";
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import {
+  BaseQueryFn,
+  createApi,
+  FetchArgs,
+  fetchBaseQuery,
+  FetchBaseQueryError,
+} from "@reduxjs/toolkit/query/react";
+
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
+  credentials: "include",
+});
+
+const baseQueryWithAuth: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, apiArg, extraOptions) => {
+  const result = await rawBaseQuery(args, apiArg, extraOptions);
+
+  if (result.error?.status === 401) {
+    const url = typeof args === "string" ? args : args.url;
+    if (!url.startsWith("/auth/")) {
+      apiArg.dispatch(api.util.invalidateTags(["Auth"]));
+    }
+  }
+
+  return result;
+};
 
 export const api = createApi({
-  baseQuery: fetchBaseQuery({
-    baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL,
-    credentials: "include",
-  }),
+  baseQuery: baseQueryWithAuth,
   reducerPath: "api",
   tagTypes: [
     "DashboardMetrics",

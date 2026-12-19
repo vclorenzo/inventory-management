@@ -251,7 +251,7 @@ export default function LeaveReviewModal({
 						)}
 					</div>
 
-					<footer className="flex items-center justify-end gap-2 table-surface-footer px-4 py-3">
+					<div className="modal-actions px-4 pb-4 pt-2">
 						<button
 							type="button"
 							onClick={onClose}
@@ -267,7 +267,7 @@ export default function LeaveReviewModal({
 						>
 							{isSubmitting ? 'Submitting…' : 'Submit review'}
 						</button>
-					</footer>
+					</div>
 				</form>
 			</div>
 		</div>

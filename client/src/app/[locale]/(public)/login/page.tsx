@@ -6,10 +6,12 @@ import Link from '@/components/i18n/LocalizedLink'
 import { buildLoginFormFields } from '@/constants/LoginForm'
 import { validatePassword } from '@/constants/PasswordPolicy'
 import { useLocalePath } from '@/hooks/useLocalePath'
+import { api } from '@/state/api'
 import {
 	useNewPasswordMutation,
 	useSignInMutation,
 } from '@/state/internal/authApi'
+import { useAppDispatch } from '@/state/redux'
 import type { LoginFormValues } from '@/types/pages/User'
 import { getApiErrorMessage, isNewPasswordChallenge } from '@/utils/apiError'
 import { useSearchParams } from 'next/navigation'
@@ -39,6 +41,7 @@ function GoogleErrorNotice() {
 
 export default function LoginPage() {
 	const { push } = useLocalePath()
+	const dispatch = useAppDispatch()
 	const [signIn, { isLoading: isSignInLoading }] = useSignInMutation()
 	const [newPassword, { isLoading: isNewPasswordLoading }] =
 		useNewPasswordMutation()
@@ -65,6 +68,7 @@ export default function LoginPage() {
 		setError(null)
 		try {
 			await signIn(values).unwrap()
+			dispatch(api.util.resetApiState())
 			push('/dashboard')
 		} catch (err: unknown) {
 			if (isNewPasswordChallenge(err)) {
@@ -81,6 +85,7 @@ export default function LoginPage() {
 		setError(null)
 		try {
 			await newPassword({ password: values.password }).unwrap()
+			dispatch(api.util.resetApiState())
 			push('/dashboard')
 		} catch (err: unknown) {
 			setError(

@@ -7,6 +7,7 @@ import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
 import { CircularProgress } from "@mui/material";
 import { useLocalePath } from "@/hooks/useLocalePath";
+import { disconnectSocket } from "@/lib/socket";
 
 type Props = {
   children: React.ReactNode;
@@ -24,7 +25,10 @@ const DashboardLayout = ({ children }: Props) => {
     const status = (hasMeError as any)?.status;
     const isUnauthorized = status === 401 || (!isMeLoading && !me);
 
-    if (isUnauthorized) replace("/login");
+    if (isUnauthorized) {
+      disconnectSocket();
+      replace("/login");
+    }
   }, [hasMeError, isMeLoading, me, replace]);
 
   if (isMeLoading) {

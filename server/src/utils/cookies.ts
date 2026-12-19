@@ -7,12 +7,14 @@ interface CookieOptions {
 	maxAge?: number;
 }
 
+const SESSION_COOKIE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 export const cookies = {
 	getOptions: (): CookieOptions => ({
 		httpOnly: true,
 		secure: process.env.NODE_ENV === 'production',
 		sameSite: 'strict',
-		maxAge: 15 * 60 * 1000,
+		maxAge: SESSION_COOKIE_MAX_AGE_MS,
 	}),
 	set: (
 		res: Response,

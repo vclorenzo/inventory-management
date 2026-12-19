@@ -7,7 +7,7 @@ import { useLocalePath } from '@/hooks/useLocalePath'
 import { useMarkNotificationReadMutation } from '@/state/internal/notificationsApi'
 import { NotificationItem } from '@/types/pages/Notifications'
 import { X } from 'lucide-react'
-import { MouseEvent, useEffect } from 'react'
+import { MouseEvent, useCallback, useEffect, useRef } from 'react'
 
 const POPUP_DURATION_MS = 5000
 
@@ -23,28 +23,41 @@ function NotificationPopup({
 	const { push } = useLocalePath()
 	const [markNotificationRead, { isError, isLoading, reset }] =
 		useMarkNotificationReadMutation()
+	const selectionGenRef = useRef(0)
+
+	const handleDismiss = useCallback(() => {
+		selectionGenRef.current += 1
+		onDismiss()
+	}, [onDismiss])
 
 	useEffect(() => {
+		selectionGenRef.current += 1
 		reset()
+		return () => {
+			selectionGenRef.current += 1
+		}
 	}, [notification?.notificationId, reset])
 
 	useEffect(() => {
 		if (!notification || isLoading || isError) return
 
 		const timeout = window.setTimeout(() => {
-			onDismiss()
+			handleDismiss()
 		}, POPUP_DURATION_MS)
 
 		return () => window.clearTimeout(timeout)
-	}, [notification, isLoading, isError, onDismiss])
+	}, [notification, isLoading, isError, handleDismiss])
 
 	if (!notification) return null
 
 	const handleMarkReadAndNavigate = async () => {
 		if (isLoading) return
 
+		const requestGen = ++selectionGenRef.current
+
 		try {
 			await markNotificationRead(notification.notificationId).unwrap()
+			if (selectionGenRef.current !== requestGen) return
 			onDismiss()
 			push(getNotificationHref(notification))
 		} catch {
@@ -54,7 +67,16 @@ function NotificationPopup({
 
 	const handleSelect = (event: MouseEvent<HTMLAnchorElement>) => {
 		if (notification.readAt) {
-			onDismiss()
+			handleDismiss()
+			return
+		}
+		if (
+			event.metaKey ||
+			event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey ||
+			event.button !== 0
+		) {
 			return
 		}
 		event.preventDefault()
@@ -70,7 +92,7 @@ function NotificationPopup({
 			<button
 				type="button"
 				aria-label="Dismiss notification"
-				onClick={onDismiss}
+				onClick={handleDismiss}
 				className="absolute right-2 top-2 rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
 			>
 				<X size={16} />

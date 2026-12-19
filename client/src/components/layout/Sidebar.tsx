@@ -23,6 +23,7 @@ import Image from 'next/image'
 import Link from '@/components/i18n/LocalizedLink'
 import { useLocalePath } from '@/hooks/useLocalePath'
 import { useMe } from '@/hooks/useMe'
+import { useTranslation } from 'react-i18next'
 
 type SidebarLinkProps = {
 	href?: string
@@ -61,6 +62,8 @@ const SidebarLink = ({
 		href !== undefined &&
 		(pathname === href || (pathname === '/' && href === '/dashboard'))
 
+	const hasSplitDisclosure = Boolean(href && DropdownIcon && toggleDropdown)
+
 	const linkContent = (
 		<div
 			className={`flex cursor-pointer items-center ${
@@ -71,6 +74,7 @@ const SidebarLink = ({
 			onClick={!href ? toggleDropdown : undefined}
 			role={!href ? 'button' : undefined}
 			tabIndex={!href ? 0 : undefined}
+			aria-expanded={!href && toggleDropdown ? Boolean(isSubLinkExpanded) : undefined}
 			onKeyDown={
 				!href && toggleDropdown
 					? (e) => {
@@ -91,18 +95,10 @@ const SidebarLink = ({
 			>
 				{label}
 			</span>
-			{DropdownIcon && (
+			{DropdownIcon && !hasSplitDisclosure && (
 				<DropdownIcon
 					className={`h-4 w-4 !text-gray-700 ${isCollapsed ? '' : 'ml-auto'}`}
-					onClick={
-						href && toggleDropdown
-							? (e) => {
-									e.preventDefault()
-									e.stopPropagation()
-									toggleDropdown()
-								}
-							: undefined
-					}
+					aria-hidden="true"
 				/>
 			)}
 		</div>
@@ -110,7 +106,44 @@ const SidebarLink = ({
 
 	return (
 		<>
-			{href ? (
+			{hasSplitDisclosure && href && DropdownIcon && toggleDropdown ? (
+				<div
+					className={`flex items-center ${
+						isCollapsed ? 'justify-center px-2 py-4' : 'justify-between px-8 py-4'
+					} gap-2 transition-colors hover:bg-blue-100 hover:text-blue-500 ${
+						isActive ? 'bg-blue-200 text-white' : ''
+					}`}
+				>
+					<Link
+						href={href}
+						onClick={handleMobileClose}
+						className={`flex min-w-0 flex-1 items-center ${
+							isCollapsed ? 'justify-center gap-0' : 'justify-start gap-3'
+						}`}
+					>
+						<Icon className="h-6 w-6 shrink-0 !text-gray-700" />
+						<span
+							className={`${
+								isCollapsed ? 'sr-only' : 'block'
+							} font-medium text-gray-700`}
+						>
+							{label}
+						</span>
+					</Link>
+					<button
+						type="button"
+						aria-expanded={Boolean(isSubLinkExpanded)}
+						aria-label={`Toggle ${label} submenu`}
+						onClick={toggleDropdown}
+						className="rounded p-1 hover:bg-blue-200/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500"
+					>
+						<DropdownIcon
+							className="h-4 w-4 !text-gray-700"
+							aria-hidden="true"
+						/>
+					</button>
+				</div>
+			) : href ? (
 				<Link href={href} onClick={handleMobileClose}>
 					{linkContent}
 				</Link>
@@ -153,6 +186,7 @@ const SidebarLink = ({
 }
 
 const Sidebar = () => {
+	const { t } = useTranslation()
 	const dispatch = useAppDispatch()
 	const isSidebarCollapsed = useAppSelector(
 		(state) => state.global.isSidebarCollapsed,
@@ -169,7 +203,7 @@ const Sidebar = () => {
 
 	const sidebarClassNames = `fixed flex flex-col ${
 		isSidebarCollapsed ? 'w-0 invisible md:visible md:w-16' : 'w-72 md:w-64'
-	} bg-white transition-all duration-300 overflow-hidden h-full shadow-md z-40`
+	} bg-white transition-all duration-300 overflow-y-auto overflow-x-hidden h-full shadow-md z-40`
 
 	const toggleSidebar = () => {
 		dispatch(setIsSidebarCollapsed(!isSidebarCollapsed))
@@ -207,7 +241,7 @@ const Sidebar = () => {
 
 				<button
 					type="button"
-					aria-label="Close sidebar"
+					aria-label={t('sidebar.closeSidebar')}
 					className="rounded-full bg-gray-100 px-3 py-3 hover:bg-blue-100 md:hidden"
 					onClick={toggleSidebar}
 				>
@@ -221,19 +255,19 @@ const Sidebar = () => {
 						<SidebarLink
 							href="/dashboard"
 							icon={Layout}
-							label="Dashboard"
+							label={t('sidebar.dashboard')}
 							isCollapsed={isSidebarCollapsed}
 						/>
 						<SidebarLink
 							href="/inventory"
 							icon={Archive}
-							label="Inventory"
+							label={t('sidebar.inventory')}
 							isCollapsed={isSidebarCollapsed}
 						/>
 						<SidebarLink
 							href="/account"
 							icon={UserRound}
-							label="Account"
+							label={t('sidebar.account')}
 							isCollapsed={isSidebarCollapsed}
 							isSubLinkExpanded={isDropdownExpanded}
 							toggleDropdown={toggleDropdown}
@@ -242,29 +276,29 @@ const Sidebar = () => {
 								{
 									href: '/account/profile',
 									subLinkIcon: UserRoundPen,
-									label: 'Profile',
+									label: t('sidebar.profile'),
 								},
 								{
 									href: '/account/address',
 									subLinkIcon: MapPin,
-									label: 'Address',
+									label: t('sidebar.address'),
 								},
 								{
 									href: '/account/changePassword',
 									subLinkIcon: KeyRound,
-									label: 'Change Password',
+									label: t('sidebar.changePassword'),
 								},
 								{
 									href: '/account/settings',
 									subLinkIcon: SlidersHorizontal,
-									label: 'Settings',
+									label: t('sidebar.settings'),
 								},
 							]}
 						/>
 						<div className="md:hidden">
 							<SidebarLink
 								icon={ShoppingCart}
-								label="Shopping"
+								label={t('sidebar.shopping')}
 								isCollapsed={isSidebarCollapsed}
 								isSubLinkExpanded={isShoppingExpanded}
 								toggleDropdown={() => setIsShoppingExpanded((prev) => !prev)}
@@ -273,17 +307,17 @@ const Sidebar = () => {
 									{
 										href: '/bookmarks',
 										subLinkIcon: Bookmark,
-										label: 'Bookmarks',
+										label: t('header.bookmarks'),
 									},
 									{
 										href: '/bids',
 										subLinkIcon: Gavel,
-										label: 'Bids',
+										label: t('header.bids'),
 									},
 									{
 										href: '/cart',
 										subLinkIcon: ShoppingCart,
-										label: 'Cart',
+										label: t('header.cart'),
 									},
 								]}
 							/>
@@ -291,7 +325,7 @@ const Sidebar = () => {
 						<SidebarLink
 							href="/history"
 							icon={History}
-							label="History"
+							label={t('sidebar.history')}
 							isCollapsed={isSidebarCollapsed}
 						/>
 					</>
@@ -300,7 +334,7 @@ const Sidebar = () => {
 						<SidebarLink
 							href="/account"
 							icon={UserRound}
-							label="Account"
+							label={t('sidebar.account')}
 							isCollapsed={isSidebarCollapsed}
 							isSubLinkExpanded={isDropdownExpanded}
 							toggleDropdown={toggleDropdown}
@@ -309,24 +343,24 @@ const Sidebar = () => {
 								{
 									href: '/account/profile',
 									subLinkIcon: UserRoundPen,
-									label: 'Profile',
+									label: t('sidebar.profile'),
 								},
 								{
 									href: '/account/changePassword',
 									subLinkIcon: KeyRound,
-									label: 'Change Password',
+									label: t('sidebar.changePassword'),
 								},
 								{
 									href: '/account/settings',
 									subLinkIcon: SlidersHorizontal,
-									label: 'Settings',
+									label: t('sidebar.settings'),
 								},
 							]}
 						/>
 						<div className="md:hidden">
 							<SidebarLink
 								icon={ShoppingCart}
-								label="Shopping"
+								label={t('sidebar.shopping')}
 								isCollapsed={isSidebarCollapsed}
 								isSubLinkExpanded={isShoppingExpanded}
 								toggleDropdown={() => setIsShoppingExpanded((prev) => !prev)}
@@ -335,17 +369,17 @@ const Sidebar = () => {
 									{
 										href: '/bookmarks',
 										subLinkIcon: Bookmark,
-										label: 'Bookmarks',
+										label: t('header.bookmarks'),
 									},
 									{
 										href: '/bids',
 										subLinkIcon: Gavel,
-										label: 'Bids',
+										label: t('header.bids'),
 									},
 									{
 										href: '/cart',
 										subLinkIcon: ShoppingCart,
-										label: 'Cart',
+										label: t('header.cart'),
 									},
 								]}
 							/>
