@@ -27,16 +27,6 @@ const DashboardLayout = ({ children }: Props) => {
     if (isUnauthorized) replace("/login");
   }, [hasMeError, isMeLoading, me, replace]);
 
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-      document.documentElement.classList.remove("light");
-    } else {
-      document.documentElement.classList.add("light");
-      document.documentElement.classList.remove("dark");
-    }
-  }, [isDarkMode]);
-
   if (isMeLoading) {
     return (
       <div className="py-4 w-full min-h-screen flex items-center justify-center">

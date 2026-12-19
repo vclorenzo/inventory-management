@@ -18,7 +18,7 @@ function Bids() {
 		return (
 			<div className="flex flex-col gap-4">
 				<Header name="Bids" />
-				<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-[#ebebeb] bg-white">
+				<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-gray-200 bg-white">
 					<CircularProgress />
 				</div>
 			</div>
@@ -40,8 +40,8 @@ function Bids() {
 		<div className="flex flex-col gap-4">
 			<Header name="Bids" />
 
-			<div className="rounded-sm border border-[#ebebeb] bg-white shadow-sm">
-				<div className="grid grid-cols-[minmax(0,1fr)_140px_140px_160px] items-center gap-4 border-b border-[#ebebeb] bg-[#f5f5f5] px-4 py-3 text-sm text-gray-500">
+			<div className="table-surface">
+				<div className="table-surface-header grid grid-cols-[minmax(0,1fr)_140px_140px_160px] items-center gap-4 px-4 py-3 text-sm font-medium text-gray-800">
 					<span>Product</span>
 					<span className="text-center">Starting Price</span>
 					<span className="text-center">Your Bid</span>
@@ -55,10 +55,10 @@ function Bids() {
 				) : (
 					activeBidGroups.map((group) => (
 						<div
-							className="flex flex-col border-b border-[#ebebeb] last:border-b-0"
+							className="flex flex-col border-b border-gray-200 last:border-b-0"
 							key={group.shop.userId ?? group.shop.name}
 						>
-							<div className="flex items-center gap-3 border-b border-[#ebebeb] px-4 py-3">
+							<div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
 								<span className="text-sm font-medium text-gray-800">
 									{group.shop.name}
 								</span>
@@ -67,12 +67,12 @@ function Bids() {
 							{group.items.map((item) => (
 								<div
 									key={item.id}
-									className="grid grid-cols-[minmax(0,1fr)_140px_140px_160px] items-start gap-4 border-b border-[#ebebeb] px-4 py-5 last:border-b-0"
+									className="grid grid-cols-[minmax(0,1fr)_140px_140px_160px] items-start gap-4 border-b border-gray-200 px-4 py-5 last:border-b-0"
 								>
 									<div className="flex gap-4">
 										<Link
 											href={`/auctions/${item.productId}`}
-											className="relative h-[80px] w-[80px] shrink-0 overflow-hidden border border-[#ebebeb] bg-white"
+											className="relative h-[80px] w-[80px] shrink-0 overflow-hidden border border-gray-200 bg-white"
 										>
 											<Image
 												src={getProductImageSrc(item.image)}

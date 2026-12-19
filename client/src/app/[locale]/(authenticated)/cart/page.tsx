@@ -96,7 +96,7 @@ const Cart = () => {
 		return (
 			<div className="flex flex-col gap-4">
 				<Header name="Cart" />
-				<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-[#ebebeb] bg-white">
+				<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-gray-200 bg-white">
 					<CircularProgress />
 				</div>
 			</div>
@@ -118,8 +118,8 @@ const Cart = () => {
 		<div className="flex flex-col gap-4">
 			<Header name="Cart" />
 
-			<div className="rounded-sm border border-[#ebebeb] bg-white shadow-sm">
-				<div className="grid grid-cols-[40px_minmax(0,1fr)_120px_140px_120px_100px] items-center gap-4 border-b border-[#ebebeb] bg-[#f5f5f5] px-4 py-3 text-sm text-gray-500">
+			<div className="table-surface">
+				<div className="table-surface-header grid grid-cols-[40px_minmax(0,1fr)_120px_140px_120px_100px] items-center gap-4 px-4 py-3 text-sm font-medium text-gray-800">
 					<label className="flex cursor-pointer items-center justify-center">
 						<input
 							type="checkbox"
@@ -142,10 +142,10 @@ const Cart = () => {
 				) : (
 					cartGroups.map((group) => (
 						<div
-							className="flex flex-col border border-[#ebebeb]"
+							className="flex flex-col border border-gray-200"
 							key={group.shop.name}
 						>
-							<div className="flex items-center gap-3 border-b border-[#ebebeb] px-4 py-3">
+							<div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
 								<input
 									type="checkbox"
 									checked={isShopFullySelected(group)}
@@ -164,7 +164,7 @@ const Cart = () => {
 								return (
 									<div
 										key={item.id}
-										className="grid grid-cols-[40px_minmax(0,1fr)_120px_140px_120px_100px] items-start gap-4 border-b border-[#ebebeb] px-10 py-5 last:border-b-0"
+										className="grid grid-cols-[40px_minmax(0,1fr)_120px_140px_120px_100px] items-start gap-4 border-b border-gray-200 px-10 py-5 last:border-b-0"
 									>
 										<label className="mt-8 flex cursor-pointer items-start justify-center">
 											<input
@@ -176,7 +176,7 @@ const Cart = () => {
 										</label>
 
 										<div className="flex gap-4">
-											<div className="relative h-[80px] w-[80px] shrink-0 overflow-hidden border border-[#ebebeb] bg-white">
+											<div className="relative h-[80px] w-[80px] shrink-0 overflow-hidden border border-gray-200 bg-white">
 												<Image
 													src={getProductImageSrc(item.image)}
 													alt={item.title}
@@ -205,7 +205,7 @@ const Cart = () => {
 													disabled={
 														item.quantity <= 1 || isUpdating || isRemoving
 													}
-													className="flex h-8 w-8 items-center justify-center border border-[#ebebeb] bg-white text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+													className="flex h-8 w-8 items-center justify-center border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
 													aria-label="Decrease quantity"
 												>
 													<Minus className="h-3.5 w-3.5" />
@@ -214,7 +214,7 @@ const Cart = () => {
 													type="text"
 													readOnly
 													value={item.quantity}
-													className="h-8 w-12 border-y border-[#ebebeb] text-center text-sm text-gray-800 outline-none"
+													className="form-control h-8 w-12 rounded-none border-x-0 px-0 py-0 text-center shadow-none"
 												/>
 												<button
 													type="button"
@@ -224,7 +224,7 @@ const Cart = () => {
 														isUpdating ||
 														isRemoving
 													}
-													className="flex h-8 w-8 items-center justify-center border border-[#ebebeb] bg-white text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+													className="flex h-8 w-8 items-center justify-center border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
 													aria-label="Increase quantity"
 												>
 													<Plus className="h-3.5 w-3.5" />

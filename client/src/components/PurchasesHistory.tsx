@@ -22,8 +22,8 @@ function PurchaseOrderCard({
 	const canReview = Boolean(order.orderId) && !order.isReviewed
 
 	return (
-		<article className="overflow-hidden rounded-sm border border-[#ebebeb] bg-white shadow-sm">
-			<header className="flex flex-col gap-3 border-b border-[#ebebeb] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+		<article className="table-surface overflow-hidden">
+			<header className="table-surface-header flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex flex-wrap items-center gap-2">
 					<Link
 						href={`/account/${order.seller.userId}`}
@@ -38,11 +38,11 @@ function PurchaseOrderCard({
 				{order.items.map((item) => (
 					<div
 						key={item.purchaseId}
-						className="flex gap-4 border-b border-dashed border-[#ebebeb] px-4 py-4 last:border-b-0"
+						className="flex gap-4 border-b border-dashed border-gray-200 px-4 py-4 last:border-b-0"
 					>
 						<Link
 							href={`/marketplace/${item.productId}`}
-							className="relative h-20 w-20 shrink-0 overflow-hidden border border-[#ebebeb] bg-white"
+							className="relative h-20 w-20 shrink-0 overflow-hidden border border-gray-200 bg-white"
 						>
 							<Image
 								src={getProductImageSrc(item.image)}
@@ -78,7 +78,7 @@ function PurchaseOrderCard({
 				))}
 			</div>
 
-			<div className="flex justify-end border-t border-dashed border-[#ebebeb] px-4 py-3">
+			<div className="flex justify-end border-t border-dashed border-gray-200 px-4 py-3">
 				<p className="text-sm text-gray-700">
 					Order Total:{' '}
 					<span className="ml-1 text-lg font-semibold text-orange-600">
@@ -87,7 +87,7 @@ function PurchaseOrderCard({
 				</p>
 			</div>
 
-			<footer className="flex flex-col gap-3 border-t border-[#ebebeb] bg-[#fafafa] px-4 py-3 sm:flex-row sm:items-center sm:justify-end">
+			<footer className="flex flex-col gap-3 table-surface-footer px-4 py-3 sm:flex-row sm:items-center sm:justify-end">
 				<div className="flex flex-wrap justify-end gap-2">
 					{order.isReviewed ? (
 						<span className="rounded border border-gray-200 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-500">
@@ -137,7 +137,7 @@ export default function PurchasesHistory() {
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-[#ebebeb] bg-white">
+			<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-gray-200 bg-white">
 				<CircularProgress />
 			</div>
 		)
@@ -153,7 +153,7 @@ export default function PurchasesHistory() {
 
 	if (orders.length === 0) {
 		return (
-			<div className="rounded-sm border border-[#ebebeb] bg-white px-4 py-12 text-center text-sm text-gray-500">
+			<div className="rounded-sm border border-gray-200 bg-white px-4 py-12 text-center text-sm text-gray-500">
 				You haven&apos;t made any purchases yet.
 			</div>
 		)

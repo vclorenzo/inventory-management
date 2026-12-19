@@ -34,8 +34,8 @@ function BidHistoryCard({ shop, item }: CompletedBidEntry) {
 	const auctionHref = `/auctions/${item.productId}`
 
 	return (
-		<article className="overflow-hidden rounded-sm border border-[#ebebeb] bg-white shadow-sm">
-			<header className="flex flex-col gap-3 border-b border-[#ebebeb] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+		<article className="table-surface overflow-hidden">
+			<header className="table-surface-header flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex flex-wrap items-center gap-2">
 					{sellerHref ? (
 						<Link
@@ -55,7 +55,7 @@ function BidHistoryCard({ shop, item }: CompletedBidEntry) {
 			<div className="flex gap-4 px-4 py-4">
 				<Link
 					href={auctionHref}
-					className="relative h-20 w-20 shrink-0 overflow-hidden border border-[#ebebeb] bg-white"
+					className="relative h-20 w-20 shrink-0 overflow-hidden border border-gray-200 bg-white"
 				>
 					<Image
 						src={getProductImageSrc(item.image)}
@@ -88,7 +88,7 @@ function BidHistoryCard({ shop, item }: CompletedBidEntry) {
 				</div>
 			</div>
 
-			{/* <footer className="flex flex-col gap-3 border-t border-[#ebebeb] bg-[#fafafa] px-4 py-3 sm:flex-row sm:items-center sm:justify-end">
+			{/* <footer className="flex flex-col gap-3 border-t border-gray-200 bg-gray-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-end">
 				<div className="flex flex-wrap justify-end gap-2">
 					{outcome ? (
 						<span
@@ -112,7 +112,7 @@ export default function BidsHistory() {
 
 	if (isLoading) {
 		return (
-			<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-[#ebebeb] bg-white">
+			<div className="flex min-h-[240px] items-center justify-center rounded-sm border border-gray-200 bg-white">
 				<CircularProgress />
 			</div>
 		)
@@ -128,7 +128,7 @@ export default function BidsHistory() {
 
 	if (completedBids.length === 0) {
 		return (
-			<div className="rounded-sm border border-[#ebebeb] bg-white px-4 py-12 text-center text-sm text-gray-500">
+			<div className="rounded-sm border border-gray-200 bg-white px-4 py-12 text-center text-sm text-gray-500">
 				You have no completed bids yet.
 			</div>
 		)

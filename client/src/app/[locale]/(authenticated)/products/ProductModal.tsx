@@ -204,8 +204,8 @@ const ProductModal = ({
 	if (!isOpen) return null
 
 	return (
-		<div className="fixed inset-0 z-20 flex overflow-hidden bg-gray-600 bg-opacity-50 p-3 sm:p-6">
-			<div className="m-auto max-h-full w-full max-w-xl overflow-y-auto overflow-x-hidden rounded-md border bg-white p-4 shadow-lg sm:p-5">
+		<div className="modal-backdrop z-20 overflow-hidden p-3 sm:p-6">
+			<div className="modal-surface m-auto max-h-full w-full max-w-xl overflow-y-auto overflow-x-hidden p-4 sm:p-5">
 				<div className="flex flex-row items-center justify-between">
 					<Header
 						name={defaultValues ? 'Edit Product' : 'Create New Product'}
@@ -255,7 +255,7 @@ const ProductModal = ({
 											}
 										}}
 										placeholder="Add a payment method like GCash or Cash"
-										className="min-w-0 flex-1 rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+										className="form-control min-w-0 flex-1"
 									/>
 									<button
 										type="button"
@@ -339,7 +339,7 @@ const ProductModal = ({
 													updateMeetupLocation(index, 'name', e.target.value)
 												}
 												placeholder="Location name"
-												className="rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+												className="form-control"
 											/>
 											<input
 												type="text"
@@ -348,7 +348,7 @@ const ProductModal = ({
 													updateMeetupLocation(index, 'address', e.target.value)
 												}
 												placeholder="Full address"
-												className="rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+												className="form-control"
 											/>
 											<input
 												type="url"
@@ -357,7 +357,7 @@ const ProductModal = ({
 													updateMeetupLocation(index, 'mapLink', e.target.value)
 												}
 												placeholder="Map link (optional)"
-												className="rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+												className="form-control"
 											/>
 										</div>
 									</div>
@@ -381,7 +381,7 @@ const ProductModal = ({
 								id="product-shipping-details"
 								rows={4}
 								placeholder="Couriers, rates, areas you ship to, handling time, etc."
-								className="min-h-[100px] w-full rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+								className="form-control min-h-[100px]"
 								{...register('shippingDetails', {
 									required: 'Shipping details are required',
 									validate: (value) =>

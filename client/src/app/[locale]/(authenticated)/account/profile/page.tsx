@@ -25,7 +25,7 @@ const Profile = () => {
 	} = useProfile(userId ?? '')
 
 	const form = useForm<UserFormValues>()
-	const { reset, handleSubmit } = form
+	const { reset } = form
 
 	useEffect(() => {
 		if (!profile) return
@@ -67,33 +67,16 @@ const Profile = () => {
 			<div className="flex w-full max-w-2xl flex-col gap-4">
 				<Header name="Profile" />
 
-				<form
-					className="flex w-full flex-col gap-4"
-					onSubmit={handleSubmit(onSubmitProfile)}
-				>
-					<SectionCard title="Profile Details">
-						<ReactHookForm
-							form={form}
-							fields={detailsFields}
-							onSubmit={onSubmitProfile}
-							renderAs="div"
-							showSubmit={false}
-							className="flex flex-col gap-4"
-						/>
-					</SectionCard>
-
-					<button
-						type="submit"
-						disabled={isUpdateLoading}
-						className={`h-[50px] w-[150px] rounded px-4 py-2 ${
-							isUpdateLoading
-								? 'cursor-not-allowed bg-blue-300 text-white'
-								: 'bg-blue-500 text-white hover:bg-blue-700'
-						}`}
-					>
-						Save
-					</button>
-				</form>
+				<SectionCard title="Profile Details">
+					<ReactHookForm
+						form={form}
+						fields={detailsFields}
+						onSubmit={onSubmitProfile}
+						submitLabel="Save"
+						isSubmitting={isUpdateLoading}
+						className="flex flex-col gap-4"
+					/>
+				</SectionCard>
 			</div>
 		</div>
 	)

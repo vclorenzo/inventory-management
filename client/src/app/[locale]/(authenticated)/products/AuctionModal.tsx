@@ -190,8 +190,8 @@ const AuctionModal = ({
 	if (!isOpen) return null
 
 	return (
-		<div className="fixed inset-0 z-20 h-full w-full overflow-y-auto bg-gray-600 bg-opacity-50">
-			<div className="relative top-20 mx-auto w-[fit-content] rounded-md border bg-white p-5 shadow-lg">
+		<div className="modal-backdrop z-20 items-start overflow-y-auto">
+			<div className="modal-surface relative top-20 mx-auto w-[fit-content] p-5">
 				<div className="flex flex-row items-center justify-between">
 					<Header
 						name={defaultValues ? 'Edit Auction' : 'Create New Auction'}
@@ -227,7 +227,7 @@ const AuctionModal = ({
 											}
 										}}
 										placeholder="Add a payment method like GCash or Cash"
-										className="flex-1 rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+										className="form-control min-w-0 flex-1"
 									/>
 									<button
 										type="button"
@@ -311,7 +311,7 @@ const AuctionModal = ({
 													updateMeetupLocation(index, 'name', e.target.value)
 												}
 												placeholder="Location name"
-												className="rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+												className="form-control"
 											/>
 											<input
 												type="text"
@@ -320,7 +320,7 @@ const AuctionModal = ({
 													updateMeetupLocation(index, 'address', e.target.value)
 												}
 												placeholder="Full address"
-												className="rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+												className="form-control"
 											/>
 											<input
 												type="url"
@@ -329,7 +329,7 @@ const AuctionModal = ({
 													updateMeetupLocation(index, 'mapLink', e.target.value)
 												}
 												placeholder="Map link (optional)"
-												className="rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+												className="form-control"
 											/>
 										</div>
 									</div>
@@ -353,7 +353,7 @@ const AuctionModal = ({
 								id="product-shipping-details"
 								rows={4}
 								placeholder="Couriers, rates, areas you ship to, handling time, etc."
-								className="min-h-[100px] w-full rounded-lg border px-4 py-2 text-gray-700 focus:border-blue-500 focus:outline-none"
+								className="form-control min-h-[100px]"
 								{...register('shippingDetails', {
 									required: 'Shipping details are required',
 									validate: (value) =>

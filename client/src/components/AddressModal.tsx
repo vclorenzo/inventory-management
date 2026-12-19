@@ -2,7 +2,6 @@
 
 import ReactHookForm from "@/components/forms/ReactHookForm";
 import {
-  ADDRESS_LABEL_PRESETS,
   buildAddressLocationFields,
   EMPTY_ADDRESS_FORM,
 } from "@/constants/ProfileForm";
@@ -75,7 +74,6 @@ const AddressModal = ({
   });
   const { register, reset, setValue, watch, handleSubmit } = form;
 
-  const labelValue = watch("label");
   const regionValue = watch("region");
   const provinceValue = watch("province");
   const cityValue = watch("city");
@@ -198,13 +196,10 @@ const AddressModal = ({
   if (!isOpen) return null;
 
   const isEditing = Boolean(initialValues);
-  const isPresetLabel = ADDRESS_LABEL_PRESETS.includes(
-    labelValue as (typeof ADDRESS_LABEL_PRESETS)[number],
-  );
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg bg-white p-6 shadow-xl">
+    <div className="modal-backdrop z-[60]">
+      <div className="modal-surface max-h-[90vh] w-full max-w-md overflow-y-auto p-6">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-800">
             {isEditing ? "Edit Address" : "New Address"}
@@ -248,7 +243,7 @@ const AddressModal = ({
             <input
               type="text"
               placeholder="Full Name"
-              className="w-full rounded border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-gray-400 focus:outline-none"
+              className="form-control"
               {...register("name", {
                 required: "Name is required",
                 minLength: {
@@ -266,7 +261,7 @@ const AddressModal = ({
             <input
               type="text"
               placeholder="Contact Number (09XXXXXXXXX)"
-              className="w-full rounded border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-gray-400 focus:outline-none"
+              className="form-control"
               {...register("contactNumber", {
                 pattern: {
                   value: /^$|^09\d{9}$/,
@@ -284,7 +279,7 @@ const AddressModal = ({
           <input
             type="text"
             placeholder="Postal Code"
-            className="w-full rounded border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-gray-400 focus:outline-none"
+            className="form-control"
             {...register("postalCode", {
               pattern: {
                 value: /^$|^\d{4}$/,
@@ -301,7 +296,7 @@ const AddressModal = ({
           <textarea
             placeholder="Street Name, Building, House No."
             rows={3}
-            className="w-full resize-none rounded border border-gray-200 px-3 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:border-gray-400 focus:outline-none"
+            className="form-control resize-none"
             {...register("streetName", {
               required: "Street name is required",
               minLength: {
@@ -327,36 +322,15 @@ const AddressModal = ({
 
           <div>
             <p className="mb-2 text-sm font-medium text-gray-700">Label As:</p>
-            <div className="mb-2 flex flex-wrap gap-2">
-              {ADDRESS_LABEL_PRESETS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setValue("label", preset)}
-                  className={`rounded border px-4 py-1.5 text-sm transition-colors ${
-                    labelValue === preset
-                      ? "border-orange-500 bg-orange-50 text-orange-700"
-                      : "border-gray-300 bg-white text-gray-700 hover:border-gray-400"
-                  }`}
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
             <input
               type="text"
-              placeholder="Or enter a custom label"
-              className="w-full rounded border border-gray-200 px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:border-gray-400 focus:outline-none"
+              placeholder="Enter a label (e.g. Home, Work)"
+              className="form-control"
               {...register("label", {
                 required: "Label is required",
                 minLength: { value: 1, message: "Label is required" },
               })}
             />
-            {!isPresetLabel && labelValue ? (
-              <p className="mt-1 text-xs text-gray-500">
-                Custom label: {labelValue}
-              </p>
-            ) : null}
             {form.formState.errors.label ? (
               <p className="mt-1 text-sm text-red-600">
                 {form.formState.errors.label.message}
@@ -367,7 +341,7 @@ const AddressModal = ({
           <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-800">
             <input
               type="checkbox"
-              className="h-4 w-4 accent-orange-600"
+              className="h-4 w-4 accent-blue-600"
               checked={isDefault}
               onChange={(e) => setValue("isDefault", e.target.checked)}
             />
@@ -387,8 +361,8 @@ const AddressModal = ({
               disabled={isSubmitting}
               className={`rounded px-5 py-2 text-sm font-medium text-white ${
                 isSubmitting
-                  ? "cursor-not-allowed bg-orange-300"
-                  : "bg-orange-600 hover:bg-orange-700"
+                  ? "cursor-not-allowed bg-blue-300"
+                  : "bg-blue-500 hover:bg-blue-700"
               }`}
             >
               Submit

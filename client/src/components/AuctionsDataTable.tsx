@@ -244,10 +244,10 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
 
   return (
     <div className="mt-5">
-      <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-md">
+      <div className="table-surface overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-            <thead className="bg-gray-50">
+            <thead className="table-surface-header">
               <tr>
                 <th
                   scope="col"
@@ -430,12 +430,7 @@ export function AuctionsDataTable({ auctions }: AuctionsDataTableProps) {
             <select
               id="inventory-page-size"
               aria-labelledby="inventory-page-size-label"
-              className="min-w-[4ch] cursor-pointer appearance-none rounded border-0 bg-transparent py-1 pl-0 pr-6 text-sm text-gray-900 underline decoration-gray-300 decoration-1 underline-offset-4 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
-                backgroundRepeat: "no-repeat",
-                backgroundPosition: "right 0 center",
-              }}
+              className="form-control w-auto min-w-[4.5rem] py-1 pl-2 pr-7"
               value={pageSize}
               onChange={(e) =>
                 handlePageSizeChange(Number(e.target.value) as PageSizeOption)

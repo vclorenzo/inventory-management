@@ -19,8 +19,7 @@ import { useForm } from 'react-hook-form'
 const GOOGLE_ERROR_MESSAGE =
 	'Google sign-in failed. Please try again or use your email and password.'
 
-const INPUT_CLASS =
-	'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:border-blue-500 focus:outline-none'
+const INPUT_CLASS = 'form-control'
 
 type NewPasswordFormValues = { password: string; confirmPassword: string }
 

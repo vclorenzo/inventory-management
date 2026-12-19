@@ -104,7 +104,7 @@ function MakeOfferModal({
 
 	return (
 		<div
-			className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+			className="modal-backdrop"
 			onClick={() => {
 				if (!isSubmitting) onClose()
 			}}
@@ -113,7 +113,7 @@ function MakeOfferModal({
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby={titleId}
-				className="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-lg"
+				className="modal-surface w-full max-w-md rounded-2xl"
 				onClick={(event) => event.stopPropagation()}
 			>
 				<header className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
@@ -146,7 +146,7 @@ function MakeOfferModal({
 						</p>
 					)}
 					<div className="relative mt-2">
-						<span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-gray-500">
+						<span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-[#6b7280]">
 							P
 						</span>
 						<input
@@ -169,7 +169,7 @@ function MakeOfferModal({
 							}}
 							disabled={isSubmitting}
 							placeholder="0.00"
-							className="w-full rounded-lg border border-gray-300 py-2.5 pl-7 pr-3 text-sm text-gray-900 outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-400 disabled:bg-gray-50"
+							className="form-control py-2.5 pl-7"
 						/>
 					</div>
 

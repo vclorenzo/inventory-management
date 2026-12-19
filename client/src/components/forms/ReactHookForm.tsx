@@ -9,11 +9,20 @@ import type {
 } from "react-hook-form";
 import Link from "@/components/LocalizedLink";
 
+export type SubmitPlacement = "left" | "center" | "right";
+
+const SUBMIT_PLACEMENT_CLASS: Record<SubmitPlacement, string> = {
+  left: "justify-start",
+  center: "justify-center",
+  right: "justify-end",
+};
+
 type Props<TFormValues extends FieldValues> = {
   form: UseFormReturn<TFormValues>;
   fields: ReusableFieldConfig<TFormValues>[];
   onSubmit: (values: TFormValues) => void | Promise<void>;
   submitLabel?: string;
+  submitPlacement?: SubmitPlacement;
   isSubmitting?: boolean;
   className?: string;
   link?: string;
@@ -35,6 +44,7 @@ const ReactHookForm = <TFormValues extends FieldValues>({
   fields,
   onSubmit,
   submitLabel = "Save",
+  submitPlacement = "center",
   isSubmitting,
   className,
   link,
@@ -117,7 +127,7 @@ const ReactHookForm = <TFormValues extends FieldValues>({
                           selectRegister.onChange(e);
                           field.onChange?.(e);
                         }}
-                        className="w-full bg-transparent placeholder:text-slate-400 text-slate-700 text-sm border border-slate-200 rounded pl-3 pr-9 py-2 transition duration-300 ease focus:outline-none focus:border-slate-400 hover:border-slate-400 shadow-sm focus:shadow-md appearance-none cursor-pointer"
+                        className="form-control appearance-none pr-9"
                       >
                         <option value="">
                           {field.placeholder ?? "Select"}
@@ -133,7 +143,7 @@ const ReactHookForm = <TFormValues extends FieldValues>({
                         ))}
                       </select>
                       <ChevronDown
-                        className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                        className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b7280]"
                         aria-hidden
                       />
                     </div>
@@ -146,7 +156,7 @@ const ReactHookForm = <TFormValues extends FieldValues>({
                   placeholder={field.placeholder}
                   autoComplete={field.autoComplete}
                   {...register(field.name, field.rules)}
-                  className="px-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:border-blue-500"
+                  className="form-control"
                   rows={4}
                 />
               ) : (
@@ -157,7 +167,7 @@ const ReactHookForm = <TFormValues extends FieldValues>({
                   placeholder={field.placeholder}
                   autoComplete={field.autoComplete}
                   {...register(field.name, field.rules)}
-                  className="px-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:border-blue-500"
+                  className="form-control"
                 />
               )}
 
@@ -172,17 +182,19 @@ const ReactHookForm = <TFormValues extends FieldValues>({
       {children}
 
       {showSubmit ? (
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={`mt-2 px-4 py-2 rounded w-[150px] h-[50px] ${
-            isSubmitting
-              ? "bg-blue-300 text-white cursor-not-allowed"
-              : "bg-blue-500 text-white hover:bg-blue-700"
-          }`}
-        >
-          {submitLabel}
-        </button>
+        <div className={`mt-2 flex w-full ${SUBMIT_PLACEMENT_CLASS[submitPlacement]}`}>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className={`px-4 py-2 rounded w-[150px] h-[50px] ${
+              isSubmitting
+                ? "bg-blue-300 text-white cursor-not-allowed"
+                : "bg-blue-500 text-white hover:bg-blue-700"
+            }`}
+          >
+            {submitLabel}
+          </button>
+        </div>
       ) : null}
       {link && linkText && (
         <p className="text-xs text-gray-500">

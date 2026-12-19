@@ -235,25 +235,50 @@ export const confirmForgotPassword = async (
   }
 };
 
+const getAllowedRedirectOrigins = (): string[] =>
+  (process.env.CORS_ORIGIN || "http://localhost:3000")
+    .split(",")
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+const resolveSafeRedirectUrl = (candidate: unknown): string | undefined => {
+  if (typeof candidate !== "string" || !candidate.trim()) return undefined;
+  try {
+    const parsed = new URL(candidate);
+    const allowed = getAllowedRedirectOrigins();
+    if (allowed.includes(parsed.origin)) {
+      return parsed.toString();
+    }
+  } catch {
+    // Ignore invalid URLs and fall back to default clientUrl.
+  }
+  return undefined;
+};
+
 // The retry count lives in the state cookie so it shares that cookie's
 // lifetime and a fresh sign-in (`googleStart`) always begins at zero.
-const redirectToGoogle = (res: Response, retries = 0) => {
+const redirectToGoogle = (
+  res: Response,
+  retries = 0,
+  redirectUrl?: string,
+) => {
   const { url, state, verifier } = cognitoService.buildGoogleAuthorizeUrl();
   res.cookie(
     OAUTH_COOKIE,
-    JSON.stringify({ state, verifier, retries }),
+    JSON.stringify({ state, verifier, retries, redirectUrl }),
     oauthCookieOptions(),
   );
   return res.redirect(url);
 };
 
 export const googleStart = (
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   try {
-    return redirectToGoogle(res);
+    const redirectUrl = resolveSafeRedirectUrl(req.query.redirect);
+    return redirectToGoogle(res, 0, redirectUrl);
   } catch (error) {
     next(error);
   }
@@ -276,7 +301,13 @@ export const googleCallback = async (req: Request, res: Response) => {
     return res.status(500).json({ message: "Google sign-in unavailable" });
   }
 
-  const fail = () => res.redirect(`${clientUrl}/login?error=google_failed`);
+  let savedRedirectUrl: string | undefined;
+  const fail = () => {
+    const baseOrigin = savedRedirectUrl
+      ? new URL(savedRedirectUrl).origin
+      : clientUrl;
+    return res.redirect(`${baseOrigin}/login?error=google_failed`);
+  };
 
   try {
     const { code, state, error, error_description } = req.query as Record<
@@ -290,8 +321,10 @@ export const googleCallback = async (req: Request, res: Response) => {
           state?: string;
           verifier?: string;
           retries?: number;
+          redirectUrl?: string;
         })
       : null;
+    savedRedirectUrl = resolveSafeRedirectUrl(saved?.redirectUrl);
     const savedRetries = saved?.retries;
     const retries =
       typeof savedRetries === "number" &&
@@ -308,7 +341,7 @@ export const googleCallback = async (req: Request, res: Response) => {
         return fail();
       }
       res.clearCookie(OAUTH_COOKIE, oauthCookieOptions());
-      return redirectToGoogle(res, retries + 1);
+      return redirectToGoogle(res, retries + 1, savedRedirectUrl);
     }
 
     res.clearCookie(OAUTH_COOKIE, oauthCookieOptions());
@@ -338,7 +371,7 @@ export const googleCallback = async (req: Request, res: Response) => {
         hd: profile.hd,
       });
       if (outcome === "retry") {
-        return redirectToGoogle(res, retries + 1);
+        return redirectToGoogle(res, retries + 1, savedRedirectUrl);
       }
     }
     const session = await authService.syncCognitoUser({
@@ -352,7 +385,7 @@ export const googleCallback = async (req: Request, res: Response) => {
     cookies.clear(res, CHALLENGE_COOKIE);
     cookies.set(res, "token", session.token);
     sendWelcomeIfNew(session.isNew, session.user.email, session.user.name);
-    return res.redirect(`${clientUrl}/dashboard`);
+    return res.redirect(savedRedirectUrl ?? `${clientUrl}/dashboard`);
   } catch (err) {
     logger.error("Google sign-in failed", err);
     return fail();
