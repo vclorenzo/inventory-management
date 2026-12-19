@@ -20,11 +20,6 @@ const MODEL_ID_FIELD: Record<string, string> = {
 	auctions: 'productId',
 	sales: 'saleId',
 	purchases: 'purchaseId',
-	expenses: 'expenseId',
-	salesSummary: 'salesSummaryId',
-	purchaseSummary: 'purchaseSummaryId',
-	expenseSummary: 'expenseSummaryId',
-	expenseByCategory: 'expenseByCategoryId',
 	reviews: 'reviewId',
 };
 
@@ -41,13 +36,8 @@ async function main() {
 		'reviews.json',
 		'products.json',
 		'auctions.json',
-		'expenseSummary.json',
 		'sales.json',
-		'salesSummary.json',
 		'purchases.json',
-		'purchaseSummary.json',
-		'expenses.json',
-		'expenseByCategory.json',
 	];
 
 	for (const fileName of orderedFileNames) {

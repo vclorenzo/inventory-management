@@ -1,10 +1,4 @@
 import {
-  DashboardMetrics,
-  ExpenseByCategorySummary,
-} from "@/types/pages/DashboardMetrics";
-import { NewProduct, Product } from "@/types/pages/Products";
-import { User } from "@/types/pages/User";
-import {
   BaseQueryFn,
   createApi,
   FetchArgs,
@@ -41,7 +35,6 @@ export const api = createApi({
     "DashboardMetrics",
     "Products",
     "Users",
-    "Expenses",
     "Auth",
     "Profile",
     "Reviews",

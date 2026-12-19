@@ -1,36 +1,47 @@
-import { Product } from "@/types/pages/Products";
+import { Product } from '@/types/pages/Products'
+
+export type SalesTimeframe = 'daily' | 'weekly' | 'monthly'
+
+export interface PopularProduct extends Product {
+	totalSold: number
+	totalRevenue: number
+}
 
 export interface SalesSummary {
-  salesSummaryId: string;
-  totalValue: number;
-  changePercentage?: number;
-  date: string;
+	salesSummaryId: string
+	totalValue: number
+	totalQuantity: number
+	changePercentage?: number
+	date: string
 }
 
 export interface PurchaseSummary {
-  purchaseSummaryId: string;
-  totalPurchased: number;
-  changePercentage?: number;
-  date: string;
+	purchaseSummaryId: string
+	totalPurchased: number
+	totalQuantity: number
+	changePercentage?: number
+	date: string
 }
 
 export interface ExpenseSummary {
-  expenseSummarId: string;
-  totalExpenses: number;
-  date: string;
+	expenseSummaryId: string
+	totalExpenses: number
+	averageExpense: number
+	changePercentage?: number
+	date: string
 }
 
 export interface ExpenseByCategorySummary {
-  expenseByCategorySummaryId: string;
-  category: string;
-  amount: string;
-  date: string;
+	expenseByCategorySummaryId: string
+	category: string
+	amount: string
+	date: string
 }
 
 export interface DashboardMetrics {
-  popularProducts: Product[];
-  salesSummary: SalesSummary[];
-  purchaseSummary: PurchaseSummary[];
-  expenseSummary: ExpenseSummary[];
-  expenseByCategorySummary: ExpenseByCategorySummary[];
+	popularProducts: PopularProduct[]
+	salesSummary: SalesSummary[]
+	purchaseSummary: PurchaseSummary[]
+	expenseSummary: ExpenseSummary[]
+	expenseByCategorySummary: ExpenseByCategorySummary[]
 }

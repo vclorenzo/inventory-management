@@ -1,57 +1,35 @@
-import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { AppError } from '#error/AppError.ts'
+import * as dashboardService from '#services/dashboard.service.ts'
+import { Request, Response } from 'express'
 
-const prisma = new PrismaClient();
+const getUserId = (req: Request): string | undefined =>
+	(req.user as { id?: string })?.id
 
 export const getDashboardMetrics = async (
 	req: Request,
-	res: Response
+	res: Response,
 ): Promise<void> => {
 	try {
-		const popularProducts = await prisma.products.findMany({
-			take: 15,
-			orderBy: {
-				stockQuantity: 'desc',
-			},
-		});
-		const salesSummary = await prisma.salesSummary.findMany({
-			take: 5,
-			orderBy: {
-				date: 'desc',
-			},
-		});
-		const purchaseSummary = await prisma.purchaseSummary.findMany({
-			take: 5,
-			orderBy: {
-				date: 'desc',
-			},
-		});
-		const expenseSummary = await prisma.expenseSummary.findMany({
-			take: 5,
-			orderBy: {
-				date: 'desc',
-			},
-		});
-		const expenseByCategorySummaryRaw = await prisma.expenseByCategory.findMany(
-			{
-				take: 5,
-				orderBy: {
-					date: 'desc',
-				},
-			}
-		);
-		const expenseByCategorySummary = expenseByCategorySummaryRaw.map(
-			(item) => ({ ...item, amount: item.amount.toString() })
-		);
+		const userId = getUserId(req)
+		if (!userId) {
+			res.status(401).json({ message: 'Authentication required' })
+			return
+		}
 
-		res.json({
-			popularProducts,
-			salesSummary,
-			purchaseSummary,
-			expenseSummary,
-			expenseByCategorySummary,
-		});
+		const timeframe = dashboardService.parseSalesTimeframe(
+			req.query.timeframe,
+		)
+		const metrics = await dashboardService.getDashboardMetrics(
+			userId,
+			timeframe,
+		)
+
+		res.status(200).json(metrics)
 	} catch (error) {
-		res.status(500).json({ message: 'Error retrieving dashboard metrics' });
+		if (error instanceof AppError) {
+			res.status(error.statusCode).json({ message: error.message })
+			return
+		}
+		res.status(500).json({ message: 'Error retrieving dashboard metrics' })
 	}
-};
+}

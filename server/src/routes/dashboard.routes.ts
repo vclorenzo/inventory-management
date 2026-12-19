@@ -1,8 +1,11 @@
-import { Router } from 'express';
-import { getDashboardMetrics } from '../controllers/dashboard.controller';
+import { getDashboardMetrics } from '#controllers/dashboard.controller.ts'
+import { authenticateToken } from '#middleware/auth.middleware.ts'
+import { Router } from 'express'
 
-const router = Router();
+const router = Router()
 
-router.get('/', getDashboardMetrics);
+router.use(authenticateToken)
 
-export default router;
+router.get('/', getDashboardMetrics)
+
+export default router
