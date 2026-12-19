@@ -1,5 +1,6 @@
 import { AppError } from '#error/AppError.ts'
 import logger from '#config/logger.ts'
+import { sendOrderConfirmationEmail } from '#services/email.service.ts'
 import { notifyMarketplaceSoldOut } from '#services/notification.service.ts'
 import {
 	isPurchasableProductStatus,
@@ -11,6 +12,55 @@ import { randomUUID } from 'crypto'
 const prisma = new PrismaClient()
 
 const SHIPPING_FEE = 50
+
+const PAYMENT_METHOD_LABELS = new Map<string, string>([
+	['cod', 'Cash on Delivery'],
+	['gcash', 'GCash'],
+	['card', 'Credit / Debit Card'],
+	['bank', 'Bank Transfer'],
+])
+
+const getPaymentMethodLabel = (value: string): string =>
+	PAYMENT_METHOD_LABELS.get(value) ?? value
+
+const formatOrderDate = (date: Date): string =>
+	date.toLocaleString('en-GB', {
+		day: '2-digit',
+		month: 'short',
+		year: 'numeric',
+		hour: '2-digit',
+		minute: '2-digit',
+		second: '2-digit',
+		hour12: false,
+	})
+
+const formatShippingAddress = (address: {
+	streetName: string | null
+	barangay: string | null
+	city: string | null
+	province: string | null
+	region: string | null
+	postalCode: string | null
+}): string | null => {
+	const parts = [
+		address.streetName,
+		address.barangay,
+		address.city,
+		address.province,
+		address.region,
+		address.postalCode,
+	]
+		.map((part) => part?.trim())
+		.filter((part): part is string => Boolean(part))
+
+	return parts.length > 0 ? parts.join(', ') : null
+}
+
+const getAbsoluteImageUrl = (src?: string | null): string | undefined => {
+	const trimmed = src?.trim()
+	if (!trimmed) return undefined
+	return /^https?:\/\//i.test(trimmed) ? trimmed : undefined
+}
 
 const cartItemInclude = {
 	product: {
@@ -159,13 +209,32 @@ export const placeOrder = async ({
 }: PlaceOrderParams): Promise<PlaceOrderResult> => {
 	const uniqueCartItemIds = [...new Set(cartItemIds)]
 
-	const address = await prisma.address.findFirst({
-		where: {
-			addressId,
-			profile: { userId },
-		},
-		select: { addressId: true },
-	})
+	const [address, buyer] = await Promise.all([
+		prisma.address.findFirst({
+			where: {
+				addressId,
+				profile: { userId },
+			},
+			select: {
+				addressId: true,
+				name: true,
+				contactNumber: true,
+				streetName: true,
+				barangay: true,
+				city: true,
+				province: true,
+				region: true,
+				postalCode: true,
+			},
+		}),
+		prisma.users.findUnique({
+			where: { userId },
+			select: {
+				name: true,
+				email: true,
+			},
+		}),
+	])
 
 	if (!address) {
 		throw new AppError('Delivery address not found', 404)
@@ -359,6 +428,39 @@ export const placeOrder = async ({
 			excludeUserIds: [userId, product.ownerUserId],
 		}).catch((error) => {
 			logger.error('Failed to notify marketplace sold out', error)
+		})
+	}
+
+	if (buyer?.email) {
+		const emailItems = cartItems.map((item) => ({
+			productName: item.product.name,
+			sellerName: item.product.owner.name,
+			imageUrl: getAbsoluteImageUrl(item.product.images[0]),
+			quantity: item.quantity,
+			unitPrice: item.product.price,
+			totalAmount: item.product.price * item.quantity,
+		}))
+
+		sendOrderConfirmationEmail(buyer.email, {
+			customerName: buyer.name,
+			orderId: order.orderId,
+			orderDate: formatOrderDate(placedAt),
+			items: emailItems,
+			subtotal: order.subtotal,
+			shippingFee: order.shippingFee,
+			total: order.total,
+			currency: order.currency,
+			paymentMethodLabel: getPaymentMethodLabel(order.paymentMethod),
+			delivery: {
+				recipientName: address.name,
+				contactNumber: address.contactNumber,
+				shippingAddress: formatShippingAddress(address),
+			},
+		}).catch((error) => {
+			logger.error('Failed to send order confirmation email', {
+				orderId: order.orderId,
+				error: error instanceof Error ? error.message : String(error),
+			})
 		})
 	}
 

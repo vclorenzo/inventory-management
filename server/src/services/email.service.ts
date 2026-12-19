@@ -7,6 +7,9 @@ import logger from '#config/logger.ts';
 import { AppError } from '#error/AppError.ts';
 import WelcomeEmail from '../emails/WelcomeEmail.tsx';
 import PasswordResetEmail from '../emails/PasswordResetEmail.tsx';
+import OrderConfirmationEmail, {
+	type OrderConfirmationEmailProps,
+} from '../emails/OrderConfirmationEmail.tsx';
 
 export type SendEmailOptions = {
 	to: string | string[];
@@ -106,4 +109,17 @@ export const sendPasswordResetEmail = (
 		to,
 		subject: 'Reset your password',
 		template: PasswordResetEmail({ name, resetUrl, expiresInMinutes }),
+	});
+
+export const sendOrderConfirmationEmail = (
+	to: string,
+	props: Omit<OrderConfirmationEmailProps, 'orderHistoryUrl'>,
+) =>
+	sendEmail({
+		to,
+		subject: `Order #${props.orderId} confirmed`,
+		template: OrderConfirmationEmail({
+			...props,
+			orderHistoryUrl: `${getClientBaseUrl()}/history`,
+		}),
 	});
