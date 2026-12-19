@@ -38,7 +38,7 @@ export const profileApi = api.injectEndpoints({
         method: "PUT",
         body,
       }),
-      invalidatesTags: ["Profile"],
+      invalidatesTags: ["Profile", "Auth"],
     }),
     createAddress: builder.mutation<
       Address,

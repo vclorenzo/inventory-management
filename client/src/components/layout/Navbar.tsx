@@ -52,7 +52,8 @@ const Navbar = () => {
 
 	const { me } = useMe()
 	const { profile } = useProfile(me?.data.userId ?? '')
-	const { name, email } = me?.data ?? { name: '', email: '' }
+	const name = profile?.name ?? me?.data.name ?? ''
+	const email = profile?.email ?? me?.data.email ?? ''
 	const avatarUrl = profile?.avatarUrl ?? null
 	const [signOut] = useSignOutMutation()
 
@@ -152,7 +153,7 @@ const Navbar = () => {
 													// eslint-disable-next-line @next/next/no-img-element
 													<img
 														src={avatarUrl}
-														alt={me.data.name || 'Profile image'}
+														alt={name || 'Profile image'}
 														className="h-9 w-9 rounded-full object-cover"
 													/>
 												) : (
@@ -161,7 +162,7 @@ const Navbar = () => {
 													</div>
 												)}
 												<div className="hidden font-semibold md:block">
-													{me.data.name}
+													{name}
 												</div>
 											</>
 										) : (
