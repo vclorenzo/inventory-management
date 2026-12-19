@@ -8,5 +8,17 @@
     "bookmarks": "ブックマーク",
     "bids": "入札",
     "cart": "カート"
+  },
+  "sidebar": {
+    "closeSidebar": "サイドバーを閉じる",
+    "dashboard": "ダッシュボード",
+    "inventory": "在庫",
+    "account": "アカウント",
+    "profile": "プロフィール",
+    "address": "住所",
+    "changePassword": "パスワード変更",
+    "settings": "設定",
+    "shopping": "ショッピング",
+    "history": "履歴"
   }
 }

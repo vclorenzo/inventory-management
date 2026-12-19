@@ -1,7 +1,10 @@
 'use client'
 
 import { X } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+
+const FOCUSABLE_SELECTOR =
+	'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 type ConfirmDeleteModalProps = {
 	isOpen: boolean
@@ -24,11 +27,70 @@ function ConfirmDeleteModal({
 	onClose,
 	onConfirm,
 }: ConfirmDeleteModalProps) {
+	const dialogRef = useRef<HTMLDivElement>(null)
+	const cancelButtonRef = useRef<HTMLButtonElement>(null)
+	const previousFocusRef = useRef<HTMLElement | null>(null)
+
+	useEffect(() => {
+		if (!isOpen) return
+
+		previousFocusRef.current =
+			document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null
+
+		const focusTarget = cancelButtonRef.current ?? dialogRef.current
+		focusTarget?.focus()
+
+		return () => {
+			const previous = previousFocusRef.current
+			previousFocusRef.current = null
+
+			if (previous && previous.isConnected) {
+				previous.focus()
+				return
+			}
+
+			const main = document.querySelector<HTMLElement>('main, [role="main"]')
+			const fallback = main?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
+			fallback?.focus()
+		}
+	}, [isOpen])
+
 	useEffect(() => {
 		if (!isOpen) return
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape' && !isDeleting) {
 				onClose()
+				return
+			}
+
+			if (event.key !== 'Tab') return
+
+			const dialog = dialogRef.current
+			if (!dialog) return
+
+			const focusables = Array.from(
+				dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+			)
+			if (focusables.length === 0) {
+				event.preventDefault()
+				dialog.focus()
+				return
+			}
+
+			const first = focusables[0]
+			const last = focusables[focusables.length - 1]
+			const active = document.activeElement
+
+			if (event.shiftKey) {
+				if (active === first || !dialog.contains(active)) {
+					event.preventDefault()
+					last.focus()
+				}
+			} else if (active === last || !dialog.contains(active)) {
+				event.preventDefault()
+				first.focus()
 			}
 		}
 		window.addEventListener('keydown', handleKeyDown)
@@ -41,16 +103,18 @@ function ConfirmDeleteModal({
 		<div
 			className="modal-backdrop"
 			role="presentation"
-			onClick={() => {
+			onMouseDown={() => {
 				if (!isDeleting) onClose()
 			}}
 		>
 			<div
+				ref={dialogRef}
+				tabIndex={-1}
 				className="modal-surface w-full max-w-md p-6"
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="confirm-delete-title"
-				onClick={(event) => event.stopPropagation()}
+				onMouseDown={(event) => event.stopPropagation()}
 			>
 				<div className="mb-3 flex items-center justify-between gap-4">
 					<h2
@@ -83,6 +147,7 @@ function ConfirmDeleteModal({
 
 				<div className="modal-actions mt-6">
 					<button
+						ref={cancelButtonRef}
 						type="button"
 						onClick={onClose}
 						disabled={isDeleting}

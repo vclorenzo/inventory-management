@@ -92,17 +92,9 @@ const Navbar = () => {
 						</>
 					)}
 				</div>
-				{!me && !isAuthPage ? (
-					<Link
-						href="/login"
-						className="rounded-lg border border-blue-500 px-4 py-2 text-blue-600 hover:bg-blue-50 md:hidden"
-					>
-						Login
-					</Link>
-				) : null}
-				<div className="hidden items-center justify-between gap-5 md:flex">
-					<div className="flex items-center justify-center gap-5">
-						<div>
+				<div className="flex items-center justify-between gap-3 md:gap-5">
+					<div className="flex items-center justify-center gap-3 md:gap-5">
+						<div className="hidden md:block">
 							<button
 								type="button"
 								aria-label={
@@ -129,11 +121,13 @@ const Navbar = () => {
 						</div>
 
 						{me ? <NotificationBell /> : null}
-						<LanguageSwitcher isLocale={true} />
+						<div className="hidden md:block">
+							<LanguageSwitcher isLocale={true} />
+						</div>
 
 						{me || !isAuthPage ? (
 							<>
-								<hr className="mx-3 h-7 w-0 border border-l border-solid border-gray-300" />
+								<hr className="mx-3 hidden h-7 w-0 border border-l border-solid border-gray-300 md:block" />
 								<div className="relative" ref={dropdownRef}>
 									<div
 										className={`flex items-center gap-3 ${me ? 'cursor-pointer' : ''}`}
@@ -166,7 +160,9 @@ const Navbar = () => {
 														{initials}
 													</div>
 												)}
-												<div className="font-semibold">{me.data.name}</div>
+												<div className="hidden font-semibold md:block">
+													{me.data.name}
+												</div>
 											</>
 										) : (
 											<Link
@@ -219,18 +215,16 @@ const Navbar = () => {
 						) : null}
 					</div>
 					{me ? (
-						<div>
-							<Link href={'/bookmarks'} aria-label={t('header.bookmarks')}>
-								<Bookmark
-									className="cursor-pointer text-gray-500"
-									size={24}
-									aria-hidden="true"
-								/>
-							</Link>
-						</div>
-					) : undefined}
-					{me ? (
-						<>
+						<div className="hidden items-center gap-5 md:flex">
+							<div>
+								<Link href={'/bookmarks'} aria-label={t('header.bookmarks')}>
+									<Bookmark
+										className="cursor-pointer text-gray-500"
+										size={24}
+										aria-hidden="true"
+									/>
+								</Link>
+							</div>
 							<Link href={'/bids'} aria-label={t('header.bids')}>
 								<Gavel
 									className="cursor-pointer text-gray-500"
@@ -245,7 +239,7 @@ const Navbar = () => {
 									aria-hidden="true"
 								/>
 							</Link>
-						</>
+						</div>
 					) : undefined}
 				</div>
 			</div>

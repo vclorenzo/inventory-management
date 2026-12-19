@@ -8,5 +8,17 @@
     "bookmarks": "Bookmarks",
     "bids": "Bids",
     "cart": "Cart"
+  },
+  "sidebar": {
+    "closeSidebar": "Close sidebar",
+    "dashboard": "Dashboard",
+    "inventory": "Inventory",
+    "account": "Account",
+    "profile": "Profile",
+    "address": "Address",
+    "changePassword": "Change Password",
+    "settings": "Settings",
+    "shopping": "Shopping",
+    "history": "History"
   }
 }
