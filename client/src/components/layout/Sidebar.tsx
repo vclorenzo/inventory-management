@@ -332,6 +332,12 @@ const Sidebar = () => {
 				) : (
 					<>
 						<SidebarLink
+							href="/dashboard"
+							icon={Layout}
+							label={t('sidebar.dashboard')}
+							isCollapsed={isSidebarCollapsed}
+						/>
+						<SidebarLink
 							href="/account"
 							icon={UserRound}
 							label={t('sidebar.account')}
@@ -384,6 +390,12 @@ const Sidebar = () => {
 								]}
 							/>
 						</div>
+						<SidebarLink
+							href="/history"
+							icon={History}
+							label={t('sidebar.history')}
+							isCollapsed={isSidebarCollapsed}
+						/>
 					</>
 				)}
 			</div>

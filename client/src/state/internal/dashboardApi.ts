@@ -1,13 +1,22 @@
-import { api } from "../api";
-import { DashboardMetrics } from "@/types/pages/DashboardMetrics";
+import { api } from '../api'
+import {
+	DashboardMetrics,
+	SalesTimeframe,
+} from '@/types/pages/DashboardMetrics'
 
 export const dashboardApi = api.injectEndpoints({
-  endpoints: (builder) => ({
-    getDashboardMetrics: builder.query<DashboardMetrics, void>({
-      query: () => "/dashboard",
-      providesTags: ["DashboardMetrics"],
-    }),
-  }),
-});
+	endpoints: (builder) => ({
+		getDashboardMetrics: builder.query<
+			DashboardMetrics,
+			SalesTimeframe | void
+		>({
+			query: (timeframe) => ({
+				url: '/dashboard',
+				params: { timeframe: timeframe ?? 'weekly' },
+			}),
+			providesTags: ['DashboardMetrics'],
+		}),
+	}),
+})
 
-export const { useGetDashboardMetricsQuery } = dashboardApi;
+export const { useGetDashboardMetricsQuery } = dashboardApi
