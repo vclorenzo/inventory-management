@@ -80,51 +80,53 @@ const CardPurchaseSummary = () => {
 								No purchases recorded yet.
 							</div>
 						) : (
-							<div className="h-[200px] w-full min-w-0 shrink-0 p-2 xl:h-auto xl:min-h-0 xl:flex-1 xl:shrink">
-								<ResponsiveContainer width="100%" height="100%">
-									<AreaChart
-										data={purchaseData}
-										margin={{
-											top: 8,
-											right: 12,
-											left: -40,
-											bottom: 40,
-										}}
-									>
-										<XAxis
-											dataKey="date"
-											tick={false}
-											axisLine={false}
-										/>
-										<YAxis
-											tickLine={false}
-											tick={false}
-											axisLine={false}
-										/>
-										<Tooltip
-											formatter={(value: number) => [
-												formatPeso(value),
-												'Purchased',
-											]}
-											labelFormatter={(label: string) => {
-												const date = new Date(label)
-												return date.toLocaleDateString('en-US', {
-													year: 'numeric',
-													month: 'long',
-													day: 'numeric',
-													timeZone: 'UTC',
-												})
+							<div className="relative h-[200px] w-full min-w-0 shrink-0 xl:h-auto xl:min-h-[200px] xl:flex-1">
+								<div className="absolute inset-2">
+									<ResponsiveContainer width="100%" height="100%">
+										<AreaChart
+											data={purchaseData}
+											margin={{
+												top: 8,
+												right: 12,
+												left: -40,
+												bottom: 40,
 											}}
-										/>
-										<Area
-											type="linear"
-											dataKey="totalPurchased"
-											stroke="#8884d8"
-											fill="#8884d8"
-											dot={true}
-										/>
-									</AreaChart>
-								</ResponsiveContainer>
+										>
+											<XAxis
+												dataKey="date"
+												tick={false}
+												axisLine={false}
+											/>
+											<YAxis
+												tickLine={false}
+												tick={false}
+												axisLine={false}
+											/>
+											<Tooltip
+												formatter={(value: number) => [
+													formatPeso(value),
+													'Purchased',
+												]}
+												labelFormatter={(label: string) => {
+													const date = new Date(label)
+													return date.toLocaleDateString('en-US', {
+														year: 'numeric',
+														month: 'long',
+														day: 'numeric',
+														timeZone: 'UTC',
+													})
+												}}
+											/>
+											<Area
+												type="linear"
+												dataKey="totalPurchased"
+												stroke="#8884d8"
+												fill="#8884d8"
+												dot={true}
+											/>
+										</AreaChart>
+									</ResponsiveContainer>
+								</div>
 							</div>
 						)}
 					</div>
