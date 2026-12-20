@@ -36,18 +36,13 @@ export const mockPreferencesSettings: UserSetting[] = [
 
 export const roleOptions = [
 	{
-		value: 'admin',
-		label: 'admin',
-		disabled: false,
-	},
-	{
-		value: 'guest',
-		label: 'guest',
-		disabled: false,
-	},
-	{
 		value: 'user',
-		label: 'user',
+		label: 'User',
+		disabled: false,
+	},
+	{
+		value: 'admin',
+		label: 'Admin',
 		disabled: false,
 	},
 ]

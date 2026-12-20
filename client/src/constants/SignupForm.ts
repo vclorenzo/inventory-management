@@ -69,7 +69,7 @@ export function buildSignupFormFields({
         required: "Role is required",
         validate: (value: string) => {
           if (!value) return true;
-          return value === "user" || value === "admin" || value === "guest"
+          return value === "user" || value === "admin"
             ? true
             : "Invalid role";
         },
