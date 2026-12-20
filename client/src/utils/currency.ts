@@ -9,23 +9,15 @@ export function formatPeso(
 	})}`
 }
 
+const compactPesoFormatter = new Intl.NumberFormat('en-PH', {
+	style: 'currency',
+	currency: 'PHP',
+	notation: 'compact',
+	compactDisplay: 'short',
+	minimumFractionDigits: 0,
+	maximumFractionDigits: 2,
+})
+
 export function formatCompactPeso(amount: number): string {
-	const abs = Math.abs(amount)
-	const sign = amount < 0 ? '-' : ''
-
-	if (abs >= 1_000_000) {
-		return `${sign}₱${(abs / 1_000_000).toLocaleString('en-PH', {
-			maximumFractionDigits: 2,
-		})}m`
-	}
-
-	if (abs >= 1_000) {
-		return `${sign}₱${(abs / 1_000).toLocaleString('en-PH', {
-			maximumFractionDigits: 1,
-		})}k`
-	}
-
-	return `${sign}₱${abs.toLocaleString('en-PH', {
-		maximumFractionDigits: 2,
-	})}`
+	return compactPesoFormatter.format(amount)
 }
